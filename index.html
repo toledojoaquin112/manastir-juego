@@ -7,15 +7,12 @@
   <title>Manastir — Monacato Ortodoxo Serbio</title>
   <style>
     :root {
-      --bg-dark: #1d140d;
+      --bg-dark: #160f0a;
       --parchment: #f3e4c3;
-      --parchment-2: #e5cfa2;
-      --ink: #2a1b10;
-      --gold: #c99a3c;
-      --gold-dark: #7d5819;
-      --crimson: #7c2420;
-      --blue-icon: #224670;
-      --sage: #3d6b35;
+      --parchment-2: #dec492;
+      --ink: #27180e;
+      --gold: #d4a33f;
+      --gold-dark: #6f4c14;
     }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -31,19 +28,18 @@
     .panel {
       background: linear-gradient(180deg, var(--parchment), var(--parchment-2));
       border: 3px solid var(--gold-dark);
-      box-shadow: inset 0 0 0 2px var(--gold), 0 4px 12px rgba(0,0,0,.45);
+      box-shadow: inset 0 0 0 2px var(--gold), 0 6px 16px rgba(0,0,0,.55);
       border-radius: 6px; color: var(--ink);
     }
     .btn {
-      background: linear-gradient(180deg, #f7e9c8, #d8b56c);
+      background: linear-gradient(180deg, #f8eccf, #d4af62);
       border: 2px solid var(--gold-dark); border-radius: 5px;
       color: var(--ink); font-weight: 700; cursor: pointer;
       padding: 6px 10px; font-family: inherit; font-size: 12px;
     }
     .btn:active { transform: translateY(1px); }
-    .btn.primary { background: linear-gradient(180deg, #e5be5c, #b58424); }
-    /* HUD */
-    #hud-top-left { position: fixed; top: 10px; left: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; max-width: 240px; }
+    .btn.primary { background: linear-gradient(180deg, #e7bf5b, #ad7b1d); }
+    #hud-top-left { position: fixed; top: 10px; left: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; max-width: 245px; }
     .title-box { padding: 6px 10px; font-size: 12px; font-weight: 700; }
     .bars-box { padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
     .bar-row { display: grid; grid-template-columns: 58px 1fr 26px; align-items: center; gap: 6px; }
@@ -60,35 +56,32 @@
       z-index: 20; display: flex; gap: 6px; padding: 6px 10px;
     }
     .slot {
-      min-width: 64px; padding: 4px 7px; text-align: center; font-size: 11px;
-      background: #e9d5aa; border: 2px solid var(--gold-dark); border-radius: 4px;
+      min-width: 66px; padding: 4px 7px; text-align: center; font-size: 11px;
+      background: #ebd6a9; border: 2px solid var(--gold-dark); border-radius: 4px;
     }
-    /* Controles táctiles */
     #touch-pad { position: fixed; bottom: 72px; left: 12px; z-index: 20; display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
     .dpad { width: 44px; height: 44px; font-size: 16px; padding: 0; }
-    #action-btn { position: fixed; bottom: 84px; right: 12px; z-index: 20; width: 64px; height: 64px; border-radius: 50%; font-size: 12px; }
-    @media (min-width: 900px) {
-      #touch-pad, #action-btn { opacity: .72; }
-    }
-    /* Modales */
+    #action-btn { position: fixed; bottom: 84px; right: 12px; z-index: 20; width: 68px; height: 68px; border-radius: 50%; font-size: 12px; }
     .overlay {
-      position: fixed; inset: 0; z-index: 40; background: rgba(14,9,5,.78);
+      position: fixed; inset: 0; z-index: 40; background: rgba(12,8,4,.8);
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .overlay.open { display: flex; }
-    .modal { width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 16px; }
-    .modal h2, .modal h3 { margin: 0 0 10px; }
+    .modal { width: min(580px, 100%); max-height: 88dvh; overflow-y: auto; padding: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
     input, select { padding: 6px 8px; border: 2px solid var(--gold-dark); border-radius: 4px; background: #fff7e4; font-family: inherit; }
     .choices { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .toast {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       z-index: 35; padding: 6px 14px; font-size: 12px; font-weight: 700;
       opacity: 0; pointer-events: none; transition: opacity .25s;
     }
     .toast.show { opacity: 1; }
-    pre { background: #261a11; color: #f6e7c6; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto; }
+    .manuscript-line {
+      padding: 8px; border: 2px solid var(--gold-dark); border-radius: 4px;
+      background: #faefd6; font-size: 14px; letter-spacing: 1px; margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -114,10 +107,11 @@
   </div>
 
   <div id="hud-right">
-    <button class="panel icon-btn" title="Menú" onclick="ui.openMenu()">☰</button>
+    <button class="panel icon-btn" title="Menú y Audio" onclick="ui.openMenu()">☰</button>
     <button class="panel icon-btn" title="Regla Ora-Lege-Labora" onclick="ui.openRule()">📖</button>
     <button class="panel icon-btn" title="Estación" onclick="game.cycleSeason()">❄</button>
     <button class="panel icon-btn" title="Crónica" onclick="ui.openLog()">📜</button>
+    <button class="panel icon-btn" title="Campana ahora" onclick="audio.ringBell(true)">🔔</button>
     <button class="panel icon-btn" title="Dormir / Siguiente día" onclick="game.sleepDay()">🌙</button>
   </div>
 
@@ -136,14 +130,12 @@
 
   <div class="panel toast" id="toast"></div>
 
-  <!-- Creador del Hegúmeno -->
   <div class="overlay open" id="modal-creator">
     <div class="panel modal">
       <h2>Manastir — Nuevo Hegúmeno</h2>
-      <p style="font-size:12px;margin:0 0 10px">Configura tu abad/igumano antes de cruzar las murallas de Manasija.</p>
       <div class="grid-2">
-        <label>Nombre del Hegúmeno <input id="cfg-name" value="Iguman Sava" /></label>
-        <label>Nombre del Monasterio <input id="cfg-monastery" value="Manastir Manasija" /></label>
+        <label>Nombre <input id="cfg-name" value="Iguman Sava" /></label>
+        <label>Monasterio <input id="cfg-monastery" value="Manastir Manasija" /></label>
         <label>Edad
           <select id="cfg-age"><option value="joven">Joven</option><option value="adulto">Adulto</option><option value="mayor" selected>Mayor</option></select>
         </label>
@@ -151,20 +143,19 @@
           <select id="cfg-beard"><option value="corta">Corta</option><option value="media" selected>Media</option><option value="larga">Larga</option></select>
         </label>
         <label>Hábito
-          <select id="cfg-habit"><option value="#1d1b1e" selected>Negro</option><option value="#4a3222">Pardo</option><option value="#d8d2c5">Blanco</option></select>
+          <select id="cfg-habit"><option value="#1b191d" selected>Negro</option><option value="#523523">Pardo</option><option value="#ded8ca">Blanco</option></select>
         </label>
         <label>Tono de piel
-          <select id="cfg-skin"><option value="#f3cfb3">Claro</option><option value="#e0b28c" selected>Medio</option><option value="#b47e56">Moreno</option></select>
+          <select id="cfg-skin"><option value="#f3cfb3">Claro</option><option value="#dfa982" selected>Medio</option><option value="#ad754e">Moreno</option></select>
         </label>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-        <button class="btn" onclick="ui.loadSaved()">Continuar partida</button>
+        <button class="btn" onclick="ui.loadSaved()">Continuar</button>
         <button class="btn primary" onclick="ui.startGame()">Cruzar la puerta</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal genérico -->
   <div class="overlay" id="modal-box">
     <div class="panel modal">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -178,55 +169,111 @@
 </div>
 
 <script>
-const STORAGE_KEY = "manastir_save_v1";
+const STORAGE_KEY = "manastir_save_v2";
 const SEASONS = [
-  { id: "spring", name: "Proleće (Primavera)", grass: "#588b47", dirt: "#9e7c52", snow: false, sky: "#7fb4d9" },
-  { id: "summer", name: "Leto (Verano)", grass: "#467536", dirt: "#ad8755", snow: false, sky: "#5796c9" },
-  { id: "autumn", name: "Jesen (Otoño)", grass: "#9c6d34", dirt: "#8c6239", snow: false, sky: "#c6996b" },
-  { id: "winter", name: "Zima (Invierno)", grass: "#dce7ef", dirt: "#9aa8b4", snow: true, sky: "#7d98b0" }
+  { id: "spring", name: "Proleće", grass: "#4c7d3c", grassHi: "#64994e", dirt: "#9e774c", dirtEdge: "#6e4e2d", leaf: "#5c9e43", snow: false, sky: "#6fa4cc" },
+  { id: "summer", name: "Leto", grass: "#3d6b30", grassHi: "#52823f", dirt: "#ab8350", dirtEdge: "#75542d", leaf: "#3f8233", snow: false, sky: "#4b89bd" },
+  { id: "autumn", name: "Jesen", grass: "#8a5e2c", grassHi: "#a87639", dirt: "#875c35", dirtEdge: "#5c3b1f", leaf: "#cf6c27", snow: false, sky: "#b88a5d" },
+  { id: "winter", name: "Zima", grass: "#cfdce6", grassHi: "#e6eff5", dirt: "#8d9ba8", dirtEdge: "#5e6b78", leaf: "#9db3c4", snow: true, sky: "#6d89a3" }
 ];
 const HOURS = ["Laudes (06:00)", "Labora (11:00)", "Vísperas (17:00)", "Completas (21:00)"];
 const EVENTS = ["Sin evento", "Ayuno monástico", "Slava de Manasija", "Nevadas en el valle", "Peregrinos en la puerta"];
+const MANUSCRIPTS = [
+  { title: "Salmo 50 (Cirílico)", text: "Помилуј ме, Боже, по великој милости својој", hint: "Códice penitencial de Manasija" },
+  { title: "Vida de San Esteban", text: "Свети Стефан сагради манастир Ресаву", hint: "Crónica de la escuela de Resava" },
+  { title: "Tropario del Domingo", text: "Христос воскресе из мртвих", hint: "Himnario litúrgico dorado" }
+];
 
+// Audio monástico serbio (Ison modal + campanas periódicas)
 const audio = {
-  ctx: null, enabled: true,
-  ensure() { if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
-  bell(freq = 440, dur = 0.9) {
-    if (!this.enabled) return; this.ensure(); if (!this.ctx) return;
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.type = "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.08, this.ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
-    o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + dur);
+  ctx: null, isonGain: null, osc1: null, osc2: null, lfo: null,
+  enabled: true, bellTimer: 0, bellInterval: 55,
+  ensure() {
+    if (!this.enabled) return;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.value = 380;
+      this.isonGain = this.ctx.createGain();
+      this.isonGain.gain.value = 0.0001;
+      // D (146.83 Hz) + A (220 Hz) + D alto (293.66 Hz) — ison ortodoxo
+      this.osc1 = this.ctx.createOscillator(); this.osc1.type = "sawtooth"; this.osc1.frequency.value = 146.83;
+      this.osc2 = this.ctx.createOscillator(); this.osc2.type = "triangle"; this.osc2.frequency.value = 220;
+      this.lfo = this.ctx.createOscillator(); this.lfo.frequency.value = 0.12;
+      const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 0.012;
+      this.lfo.connect(lfoGain); lfoGain.connect(this.isonGain.gain);
+      this.osc1.connect(filter); this.osc2.connect(filter);
+      filter.connect(this.isonGain); this.isonGain.connect(this.ctx.destination);
+      this.osc1.start(); this.osc2.start(); this.lfo.start();
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    this.updateIson();
+  },
+  updateIson() {
+    if (!this.ctx || !this.isonGain) return;
+    const target = !this.enabled ? 0.0001 : (state.scene === "church" ? 0.045 : 0.02);
+    this.isonGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+  },
+  ringBell(manual = false) {
+    if (!this.enabled) return;
+    this.ensure();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    [293.66, 440, 587.33].forEach((f, i) => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = i === 0 ? "triangle" : "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.055 / (i + 1), now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4 - i * 0.4);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(now); o.stop(now + 2.5);
+    });
+    if (manual) game.toast("🔔 Repique de campana en Manasija.");
+  },
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) this.ensure();
+    else if (this.isonGain && this.ctx) this.isonGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.15);
+    game.toast(this.enabled ? "Audio monástico activado." : "Audio silenciado.");
   }
 };
 
 const state = {
-  hegumeno: { name: "Iguman Sava", monastery: "Manastir Manasija", age: "mayor", beard: "media", habit: "#1d1b1e", skin: "#e0b28c" },
-  scene: "yard", // "yard" | "church"
+  hegumeno: { name: "Iguman Sava", monastery: "Manastir Manasija", age: "mayor", beard: "media", habit: "#1b191d", skin: "#dfa982" },
+  scene: "yard",
   day: 1, hourIdx: 0, seasonIdx: 0,
   ora: 52, lege: 50, labora: 50,
   bread: 12, honey: 6, codex: 3, candles: 0,
-  gameOver: null, freeMode: false,
+  litCandles: [true, true, false, false, false, false],
+  tilled: [false, false, false, false],
+  helped: { dimitrije: false, petar: false },
   log: ["Día 1: Cruzas las murallas de Manasija."],
-  player: { x: 240, y: 270, speed: 125 },
-  particles: Array.from({ length: 45 }, () => ({ x: Math.random() * 640, y: Math.random() * 440, s: 1 + Math.random() * 2 }))
+  player: { x: 320, y: 270, speed: 125, facing: "down", walkPhase: 0, action: null, actionTimer: 0 },
+  particles: Array.from({ length: 65 }, () => ({ x: Math.random() * 680, y: Math.random() * 480, s: 1 + Math.random() * 2 }))
 };
 
+const trees = [
+  { x: 88, y: 126, r: 24, kind: "cypress" }, { x: 138, y: 118, r: 20, kind: "oak" },
+  { x: 562, y: 132, r: 24, kind: "cypress" }, { x: 608, y: 196, r: 21, kind: "oak" },
+  { x: 84, y: 404, r: 22, kind: "oak" }, { x: 595, y: 392, r: 24, kind: "cypress" }
+];
+
 const spotsYard = [
-  { id: "door", name: "Puerta de la Iglesia", x: 300, y: 185, kind: "portal" },
-  { id: "basta", name: "Bašta (Huerta)", x: 115, y: 240, kind: "task", task: "basta" },
-  { id: "bees", name: "Colmenas (Košnice)", x: 470, y: 290, kind: "task", task: "bees" },
-  { id: "pisarica", name: "Pisarica (Scriptorium)", x: 470, y: 155, kind: "task", task: "pisarica" },
-  { id: "sheep", name: "Rebaño exterior", x: 125, y: 365, kind: "task", task: "sheep" },
-  { id: "monk1", name: "Padre Dimitrije", x: 255, y: 235, kind: "npc", mood: "triste", msg: "Igumano, el coro pide más silencio o más estudio." },
-  { id: "monk2", name: "Hermano Petar", x: 365, y: 335, kind: "npc", mood: "enfado", msg: "Las colmenas y los campos no esperan a nadie." }
+  { id: "door", name: "Iglesia", x: 340, y: 198, kind: "portal" },
+  { id: "basta", name: "Bašta", x: 145, y: 255, kind: "task", task: "basta" },
+  { id: "bees", name: "Colmenas", x: 525, y: 292, kind: "task", task: "bees" },
+  { id: "pisarica", name: "Pisarica", x: 525, y: 162, kind: "task", task: "pisarica" },
+  { id: "sheep", name: "Rebaño", x: 155, y: 365, kind: "task", task: "sheep" },
+  { id: "monk1", name: "Padre Dimitrije", x: 280, y: 244, kind: "npc", idKey: "dimitrije", mood: "contemplativo", hair: "#cfd4dc", beard: "larga", skin: "#e6be9e", msg: "Igumano, ¿me ayudas a ordenar los pliegos del salterio?" },
+  { id: "monk2", name: "Hermano Petar", x: 404, y: 332, kind: "npc", idKey: "petar", mood: "decidido", hair: "#4a3322", beard: "corta", skin: "#c9966f", msg: "Traje sacos de cebada; con tu mano terminamos antes." }
 ];
 
 const spotsChurch = [
-  { id: "exit", name: "Salir al patio", x: 320, y: 375, kind: "exit" },
-  { id: "candle", name: "Encender vela", x: 240, y: 250, kind: "candle" },
-  { id: "pray", name: "Rezar ante el iconostasio", x: 320, y: 195, kind: "pray" }
+  { id: "exit", name: "Salir", x: 340, y: 405, kind: "exit" },
+  { id: "candle", name: "Candiles", x: 250, y: 268, kind: "candle" },
+  { id: "pray", name: "Rezar", x: 340, y: 205, kind: "pray" }
 ];
 
 const keys = new Set();
@@ -238,7 +285,7 @@ window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 document.querySelectorAll(".dpad").forEach(btn => {
   const dir = btn.dataset.dir;
   const map = { up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright" };
-  btn.addEventListener("pointerdown", () => keys.add(map[dir]));
+  btn.addEventListener("pointerdown", () => { audio.ensure(); keys.add(map[dir]); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => keys.delete(map[dir])));
 });
 
@@ -246,10 +293,17 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const game = {
+  effects: [],
   toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg; el.classList.add("show");
-    clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove("show"), 2200);
+    clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove("show"), 2300);
+  },
+  spawnBurst(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      this.effects.push({ x, y, vx: Math.cos(a) * (25 + Math.random() * 35), vy: Math.sin(a) * (25 + Math.random() * 35) - 20, life: 0.65, color });
+    }
   },
   save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); },
   load() {
@@ -265,42 +319,25 @@ const game = {
     state.lege = Math.max(0, Math.min(100, state.lege));
     state.labora = Math.max(0, Math.min(100, state.labora));
   },
-  checkCrisis() {
-    if (state.freeMode || state.gameOver) return;
-    const spread = Math.max(state.ora, state.lege, state.labora) - Math.min(state.ora, state.lege, state.labora);
-    let reason = null;
-    if (state.bread <= 0 && state.honey <= 0) reason = "Hambruna en Manasija";
-    else if (spread >= 72) reason = "Cisma espiritual por desequilibrio extremo";
-    else if (state.day >= 12 && spread <= 25 && state.codex >= 5) reason = "Crónica luminosa: Manasija floreció";
-    if (reason) {
-      state.gameOver = reason;
-      state.log.push(`Final: ${reason}.`);
-      this.save();
-      ui.showModal("Desenlace", `<p><strong>${reason}</strong></p><p>Día ${state.day} · Códices: ${state.codex} · Miel: ${state.honey}</p>`, [
-        { label: "Continuar en modo libre", fn: () => { state.freeMode = true; ui.closeModal(); } },
-        { label: "Nueva partida", fn: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
-      ]);
-    }
-  },
   advanceHour() {
+    audio.ensure();
     state.hourIdx = (state.hourIdx + 1) % HOURS.length;
-    audio.bell(state.hourIdx === 0 ? 523 : 392, 0.7);
+    audio.ringBell(false);
     if (state.hourIdx === 0) this.sleepDay(true);
     else { this.syncHud(); this.save(); }
   },
   sleepDay(silent = false) {
-    state.day += 1;
-    state.hourIdx = 0;
+    state.day += 1; state.hourIdx = 0;
+    state.helped = { dimitrije: false, petar: false };
     const ev = EVENTS[(state.day - 1) % EVENTS.length];
-    const season = SEASONS[state.seasonIdx];
     const foodNeed = ev === "Ayuno monástico" ? 1 : 2;
     state.bread = Math.max(0, state.bread - foodNeed);
     if (ev === "Slava de Manasija") { state.ora += 8; state.honey += 2; }
     if (ev === "Peregrinos en la puerta") { state.codex += 1; state.bread += 2; }
-    if (season.snow) state.labora -= 3;
+    if (SEASONS[state.seasonIdx].snow) state.labora -= 3;
     this.clampStats();
-    state.log.push(`Día ${state.day} (${ev}): consumo de ${foodNeed} pan.`);
-    this.save(); this.syncHud(); this.checkCrisis();
+    state.log.push(`Día ${state.day} (${ev}): -${foodNeed} pan.`);
+    this.save(); this.syncHud();
     if (!silent) this.toast(`Día ${state.day} · ${ev}`);
   },
   cycleSeason() {
@@ -310,54 +347,111 @@ const game = {
   },
   nearestSpot() {
     const list = state.scene === "yard" ? spotsYard : spotsChurch;
-    let best = null, dist = 54;
+    let best = null, dist = 56;
     for (const s of list) {
       const d = Math.hypot(s.x - state.player.x, s.y - state.player.y);
       if (d < dist) { dist = d; best = s; }
     }
     return best;
   },
+  triggerAction(type, duration = 0.85) {
+    state.player.action = type;
+    state.player.actionTimer = duration;
+  },
   interact() {
+    audio.ensure();
     const spot = this.nearestSpot();
-    if (!spot) { this.toast("Acércate a una zona o monje."); return; }
-    if (spot.kind === "portal") { state.scene = "church"; state.player.x = 320; state.player.y = 335; audio.bell(659, 0.5); return; }
-    if (spot.kind === "exit") { state.scene = "yard"; state.player.x = 300; state.player.y = 215; return; }
+    if (!spot) { this.toast("Acércate a una zona, candil o monje."); return; }
+    if (spot.kind === "portal") {
+      state.scene = "church"; state.player.x = 340; state.player.y = 355;
+      audio.updateIson(); audio.ringBell(false); return;
+    }
+    if (spot.kind === "exit") {
+      state.scene = "yard"; state.player.x = 340; state.player.y = 228;
+      audio.updateIson(); return;
+    }
     if (spot.kind === "candle") {
+      this.triggerAction("candle", 0.9);
+      const idx = state.litCandles.findIndex(v => !v);
+      if (idx !== -1) state.litCandles[idx] = true;
       state.candles += 1; state.ora += 4; this.clampStats();
-      audio.bell(784, 0.35); this.toast("Encendiste una vela ante los íconos."); this.save(); return;
+      this.spawnBurst(spot.x, spot.y - 20, "#ffb84d", 14);
+      this.toast("Encendiste un candil ante el iconostasio.");
+      this.save(); return;
     }
     if (spot.kind === "pray") {
+      this.triggerAction("pray", 1.3);
       state.ora += 6; state.lege += 2; this.clampStats();
-      audio.bell(440, 1.1); ui.showModal("Oración en la Iglesia", "<p>El ison resuena bajo las bóvedas de Manasija. (+6 ORA, +2 LEGE)</p>", [{ label: "Amén", fn: () => ui.closeModal() }]);
+      this.spawnBurst(spot.x, spot.y - 18, "#f7d560", 16);
+      audio.ringBell(false);
+      this.toast("Oración profunda (+6 ORA, +2 LEGE).");
       this.save(); return;
     }
     if (spot.kind === "npc") {
-      ui.showModal(`${spot.name} · ${spot.mood}`, `<p>"${spot.msg}"</p>`, [
-        { label: "Guiar hacia ORA (+6 Ora, -3 Labora)", fn: () => { state.ora += 6; state.labora -= 3; this.clampStats(); state.log.push(`${spot.name}: consejo de oración.`); ui.closeModal(); this.checkCrisis(); } },
-        { label: "Guiar hacia LEGE (+6 Lege, -3 Ora)", fn: () => { state.lege += 6; state.ora -= 3; this.clampStats(); state.log.push(`${spot.name}: consejo de estudio.`); ui.closeModal(); this.checkCrisis(); } },
-        { label: "Guiar hacia LABORA (+6 Labora, +2 Pan)", fn: () => { state.labora += 6; state.bread += 2; this.clampStats(); state.log.push(`${spot.name}: labor en el patio.`); ui.closeModal(); this.checkCrisis(); } }
-      ]);
+      ui.showModal(`${spot.name} · ${spot.mood}`,
+        `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <canvas id="npc-portrait" width="64" height="64" style="border:2px solid #6f4c14;border-radius:4px;background:#3a2718"></canvas>
+          <p style="margin:0">"${spot.msg}"</p>
+        </div>`,
+        [
+          { label: "Ayudar con su labor (+6 barra, +2 recurso)", fn: () => {
+            this.triggerAction("help", 1.0);
+            state.helped[spot.idKey] = true;
+            if (spot.idKey === "dimitrije") { state.lege += 6; state.codex += 1; }
+            else { state.labora += 6; state.bread += 2; }
+            this.clampStats(); state.log.push(`Ayudaste a ${spot.name}.`);
+            this.spawnBurst(spot.x, spot.y - 10, "#9ad16b", 12);
+            ui.closeModal();
+          }},
+          { label: "Conversar sobre ORA (+5 Ora)", fn: () => { state.ora += 5; this.clampStats(); ui.closeModal(); } }
+        ]);
+      setTimeout(() => {
+        const pc = document.getElementById("npc-portrait");
+        if (pc) {
+          const pctx = pc.getContext("2d");
+          pctx.scale(2, 2);
+          this.drawFace(pctx, 16, 17, spot.skin, spot.hair, spot.beard, "#1b191d");
+        }
+      }, 0);
       return;
     }
     if (spot.kind === "task") {
       const s = SEASONS[state.seasonIdx];
       if (spot.task === "basta") {
+        this.triggerAction("till", 1.0);
+        state.tilled = state.tilled.map((_, i) => i < 3 ? true : !s.snow);
         const gain = s.snow ? 1 : 4;
         state.bread += gain; state.labora += 5;
-        this.toast(`Bašta: +${gain} Pan, +5 LABORA`);
+        this.spawnBurst(spot.x, spot.y, "#8c5c30", 12);
+        this.toast(`Labraste la Bašta: +${gain} Pan, +5 LABORA.`);
       } else if (spot.task === "bees") {
+        this.triggerAction("help", 0.9);
         const gain = s.id === "winter" ? 0 : 2;
         state.honey += gain; state.labora += 3;
-        this.toast(gain ? `Colmenas: +${gain} Miel` : "En invierno las abejas reposan.");
+        this.spawnBurst(spot.x, spot.y - 8, "#f0c14b", 10);
+        this.toast(gain ? `Cosechaste +${gain} Miel.` : "En invierno las abejas reposan.");
       } else if (spot.task === "pisarica") {
-        state.codex += 1; state.lege += 6;
-        this.toast("Pisarica: +1 Códice, +6 LEGE");
+        const ms = MANUSCRIPTS[(state.day + state.codex) % MANUSCRIPTS.length];
+        ui.showModal(`Transcribir · ${ms.title}`,
+          `<p style="margin:0 0 6px;color:#5a3b18">${ms.hint}</p>
+           <div class="manuscript-line">${ms.text}</div>
+           <p style="font-size:12px">Copia la línea con el estilete para sumar <strong>+1 Códice</strong> y <strong>+6 LEGE</strong>.</p>`,
+          [{ label: "✍️ Transcribir con estilete", fn: () => {
+            this.triggerAction("write", 1.1);
+            state.codex += 1; state.lege += 6; this.clampStats();
+            state.log.push(`Transcribiste "${ms.title}".`);
+            this.spawnBurst(spot.x, spot.y - 8, "#e6c567", 12);
+            ui.closeModal();
+          }}]
+        );
+        return;
       } else if (spot.task === "sheep") {
+        this.triggerAction("help", 0.9);
         state.bread += 2; state.labora += 4;
-        this.toast("Rebaño: +2 Pan, +4 LABORA");
+        this.toast("Guiaste el rebaño: +2 Pan, +4 LABORA.");
       }
       this.clampStats(); state.log.push(`Labor en ${spot.name}.`);
-      this.save(); this.checkCrisis();
+      this.save(); this.checkCrisis?.();
     }
   },
   syncHud() {
@@ -380,39 +474,107 @@ const game = {
     document.getElementById("hud-risk").textContent = spread > 50 ? "Riesgo: Alto" : spread > 30 ? "Riesgo: Medio" : "Riesgo: Bajo";
   },
   update(dt) {
+    audio.bellTimer += dt;
+    if (audio.bellTimer >= audio.bellInterval) {
+      audio.bellTimer = 0;
+      audio.ringBell(false);
+    }
     let dx = 0, dy = 0;
-    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
-    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
-    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
-    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+    if (keys.has("w") || keys.has("arrowup")) { dy -= 1; state.player.facing = "up"; }
+    if (keys.has("s") || keys.has("arrowdown")) { dy += 1; state.player.facing = "down"; }
+    if (keys.has("a") || keys.has("arrowleft")) { dx -= 1; state.player.facing = "left"; }
+    if (keys.has("d") || keys.has("arrowright")) { dx += 1; state.player.facing = "right"; }
     if (dx || dy) {
       const len = Math.hypot(dx, dy);
-      state.player.x = Math.max(50, Math.min(590, state.player.x + (dx / len) * state.player.speed * dt));
-      state.player.y = Math.max(115, Math.min(410, state.player.y + (dy / len) * state.player.speed * dt));
+      state.player.x = Math.max(66, Math.min(614, state.player.x + (dx / len) * state.player.speed * dt));
+      state.player.y = Math.max(138, Math.min(426, state.player.y + (dy / len) * state.player.speed * dt));
+      state.player.walkPhase += dt * 9;
+    } else state.player.walkPhase = 0;
+
+    if (state.player.actionTimer > 0) {
+      state.player.actionTimer = Math.max(0, state.player.actionTimer - dt);
+      if (state.player.actionTimer === 0) state.player.action = null;
+    }
+    for (let i = this.effects.length - 1; i >= 0; i--) {
+      const e = this.effects[i];
+      e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 65 * dt; e.life -= dt;
+      if (e.life <= 0) this.effects.splice(i, 1);
     }
     const s = SEASONS[state.seasonIdx];
     for (const p of state.particles) {
-      p.y += (s.snow ? 28 : 16) * dt;
-      p.x += (s.id === "autumn" ? 18 : 4) * dt;
-      if (p.y > 460) { p.y = 0; p.x = Math.random() * 640; }
-      if (p.x > 640) p.x = 0;
+      p.y += (s.snow ? 30 : 18) * dt;
+      p.x += (s.id === "autumn" ? 22 : 5) * dt;
+      if (p.y > 490) { p.y = 0; p.x = Math.random() * 680; }
+      if (p.x > 680) p.x = 0;
     }
   },
-  drawMonk(x, y, color, skin, label, badge) {
+  drawFace(c, x, y, skin, hair, beard, habit) {
+    // Hábito / hombros
+    c.fillStyle = habit; c.fillRect(x - 10, y + 6, 20, 12);
+    // Cabeza
+    c.fillStyle = skin; c.fillRect(x - 7, y - 8, 14, 14);
+    // Sombra lateral
+    c.fillStyle = "rgba(0,0,0,0.16)"; c.fillRect(x + 4, y - 8, 3, 14);
+    // Cejas y ojos
+    c.fillStyle = "#24170f";
+    c.fillRect(x - 5, y - 5, 3, 1); c.fillRect(x + 2, y - 5, 3, 1);
+    c.fillRect(x - 4, y - 3, 2, 2); c.fillRect(x + 2, y - 3, 2, 2);
+    // Nariz
+    c.fillStyle = "rgba(90,45,20,0.35)"; c.fillRect(x - 1, y - 2, 2, 3);
+    // Barba
+    c.fillStyle = hair;
+    if (beard === "corta") c.fillRect(x - 5, y + 3, 10, 3);
+    if (beard === "media") c.fillRect(x - 6, y + 2, 12, 6);
+    if (beard === "larga") c.fillRect(x - 6, y + 2, 12, 11);
+    // Kamilavka / tocado monástico
+    c.fillStyle = "#161418"; c.fillRect(x - 8, y - 13, 16, 6);
+    c.fillStyle = "#3a3540"; c.fillRect(x - 7, y - 12, 14, 2);
+  },
+  drawMonk(x, y, color, skin, hair, beard, label, badge, action, walkPhase) {
+    const bob = Math.sin(walkPhase) * 1.8;
+    const kneel = action === "pray" ? 4 : 0;
     ctx.fillStyle = "rgba(0,0,0,.35)";
-    ctx.beginPath(); ctx.ellipse(x, y + 12, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = color; ctx.fillRect(x - 8, y - 4, 16, 16);
-    ctx.fillStyle = skin; ctx.fillRect(x - 6, y - 14, 12, 10);
-    ctx.fillStyle = "#111"; ctx.fillRect(x - 7, y - 17, 14, 4);
+    ctx.beginPath(); ctx.ellipse(x, y + 14, 12, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Túnica con pliegues
+    ctx.fillStyle = color; ctx.fillRect(x - 9, y - 4 + kneel, 18, 17 - kneel);
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(x - 6, y - 3 + kneel, 3, 15 - kneel);
+    this.drawFace(ctx, x, y - 6 + bob + kneel, skin, hair, beard, color);
+    // Herramienta animada
+    if (action === "till") {
+      const swing = Math.sin(performance.now() * 0.025) * 0.7;
+      ctx.save(); ctx.translate(x + 9, y + 2); ctx.rotate(swing);
+      ctx.fillStyle = "#7a522a"; ctx.fillRect(0, -14, 3, 20);
+      ctx.fillStyle = "#9aa7b2"; ctx.fillRect(-3, 5, 9, 4);
+      ctx.restore();
+    } else if (action === "write") {
+      ctx.fillStyle = "#f7eed6"; ctx.fillRect(x + 8, y - 2, 10, 8);
+      ctx.fillStyle = "#2b1d12"; ctx.fillRect(x + 10, y + 1, 6, 1);
+    } else if (action === "candle") {
+      ctx.fillStyle = "#ffb84d"; ctx.beginPath(); ctx.arc(x + 11, y - 4, 4, 0, Math.PI * 2); ctx.fill();
+    }
     if (badge) {
-      ctx.fillStyle = "#f3e4c3"; ctx.fillRect(x - 7, y - 31, 14, 12);
-      ctx.strokeStyle = "#7d5819"; ctx.strokeRect(x - 7, y - 31, 14, 12);
-      ctx.fillStyle = "#2a1b10"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
-      ctx.fillText(badge, x, y - 22);
+      ctx.fillStyle = "#f3e4c3"; ctx.fillRect(x - 8, y - 35, 16, 12);
+      ctx.strokeStyle = "#6f4c14"; ctx.strokeRect(x - 8, y - 35, 16, 12);
+      ctx.fillStyle = "#27180e"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
+      ctx.fillText(badge, x, y - 26);
     }
     if (label) {
-      ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.textAlign = "center";
-      ctx.fillText(label, x, y + 24);
+      ctx.fillStyle = "rgba(20,13,8,0.72)"; ctx.fillRect(x - 36, y + 18, 72, 12);
+      ctx.fillStyle = "#f7ebd0"; ctx.font = "9px monospace"; ctx.textAlign = "center";
+      ctx.fillText(label, x, y + 27);
+    }
+  },
+  drawTree(t, s) {
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    ctx.beginPath(); ctx.ellipse(t.x, t.y + 12, t.r * 0.75, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#5c3d24"; ctx.fillRect(t.x - 4, t.y - 4, 8, 16);
+    ctx.fillStyle = s.leaf;
+    if (t.kind === "cypress") {
+      ctx.beginPath(); ctx.moveTo(t.x, t.y - 44); ctx.lineTo(t.x - 13, t.y - 2); ctx.lineTo(t.x + 13, t.y - 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(t.x - 3, t.y - 34, 4, 24);
+    } else {
+      ctx.beginPath(); ctx.arc(t.x, t.y - 14, t.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.beginPath(); ctx.arc(t.x - 5, t.y - 19, t.r * 0.35, 0, Math.PI * 2); ctx.fill();
     }
   },
   render() {
@@ -421,80 +583,109 @@ const game = {
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
     }
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
+    ctx.save(); ctx.scale(dpr, dpr);
     const s = SEASONS[state.seasonIdx];
-    const worldW = 640, worldH = 460;
-    const zoom = Math.max(w / worldW, h / worldH) * (w < 700 ? 1.35 : 1.15);
+    const worldW = 680, worldH = 480;
+    const zoom = Math.max(w / worldW, h / worldH) * (w < 700 ? 1.32 : 1.15);
     const camX = w / 2 - state.player.x * zoom;
     const camY = h / 2 - state.player.y * zoom;
 
-    ctx.fillStyle = s.sky;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.save();
-    ctx.translate(camX, camY);
-    ctx.scale(zoom, zoom);
+    ctx.fillStyle = s.sky; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.translate(camX, camY); ctx.scale(zoom, zoom);
 
     if (state.scene === "yard") {
+      // Césped con motas de textura
       ctx.fillStyle = s.grass; ctx.fillRect(0, 0, worldW, worldH);
-      // Muralla y torres de Manasija
-      ctx.fillStyle = "#8a7f70"; ctx.fillRect(36, 70, 568, 350);
-      ctx.fillStyle = s.grass; ctx.fillRect(54, 88, 532, 314);
-      // Caminos
-      ctx.fillStyle = s.dirt;
-      ctx.fillRect(285, 185, 70, 200);
-      ctx.fillRect(110, 260, 420, 38);
-      // Iglesia de la Santísima Trinidad
-      ctx.fillStyle = "#d9c59e"; ctx.fillRect(225, 105, 150, 82);
-      ctx.fillStyle = "#6c879e";
-      [255, 300, 345].forEach(cx => { ctx.beginPath(); ctx.arc(cx, 108, 18, Math.PI, 0); ctx.fill(); });
-      ctx.fillStyle = "#d4a024"; ctx.fillRect(298, 82, 4, 12); ctx.fillRect(295, 86, 10, 3);
-      // Konak rojo
-      ctx.fillStyle = "#9d3c2b"; ctx.fillRect(425, 105, 145, 58);
-      // Zonas interactivas
-      spotsYard.forEach(sp => {
-        if (sp.kind === "npc") return;
-        ctx.fillStyle = sp.task === "bees" ? "#c99a3c" : sp.task === "basta" ? "#5c4028" : "#6f6458";
-        ctx.fillRect(sp.x - 18, sp.y - 12, 36, 24);
-        ctx.fillStyle = "#f3e4c3"; ctx.font = "9px monospace"; ctx.textAlign = "center";
-        ctx.fillText(sp.name.split(" ")[0], sp.x, sp.y + 4);
-      });
-      this.drawMonk(255, 235, "#1d1b1e", "#d6b296", "Dimitrije", "?");
-      this.drawMonk(365, 335, "#1d1b1e", "#c99d7e", "Petar", "!");
-    } else {
-      ctx.fillStyle = "#3a2518"; ctx.fillRect(0, 0, worldW, worldH);
-      ctx.fillStyle = "#7a2320"; ctx.fillRect(280, 180, 80, 210);
-      // Iconostasio
-      ctx.fillStyle = "#c99a3c"; ctx.fillRect(150, 110, 340, 56);
-      ctx.fillStyle = "#224670"; ctx.fillRect(285, 124, 70, 42);
-      // Velas
-      for (let i = 0; i < Math.min(8, 2 + state.candles); i++) {
-        const vx = 185 + i * 36;
-        ctx.fillStyle = "#f7df9c"; ctx.fillRect(vx, 246, 6, 14);
-        ctx.fillStyle = "#ff9d2e"; ctx.beginPath(); ctx.arc(vx + 3, 242, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = s.grassHi;
+      for (let gx = 60; gx < 620; gx += 34) {
+        for (let gy = 95; gy < 430; gy += 38) {
+          if ((gx + gy) % 3 === 0) ctx.fillRect(gx, gy, 8, 4);
+        }
       }
-      spotsChurch.forEach(sp => {
-        ctx.fillStyle = "#d8b56c"; ctx.fillRect(sp.x - 22, sp.y - 10, 44, 20);
-        ctx.fillStyle = "#2a1b10"; ctx.font = "9px monospace"; ctx.textAlign = "center";
-        ctx.fillText(sp.name.split(" ")[0], sp.x, sp.y + 3);
+      // Muralla con almenas
+      ctx.fillStyle = "#7a7165"; ctx.fillRect(36, 70, 608, 376);
+      ctx.fillStyle = "#9c9182";
+      for (let mx = 42; mx < 632; mx += 28) { ctx.fillRect(mx, 64, 16, 10); ctx.fillRect(mx, 440, 16, 10); }
+      ctx.fillStyle = s.grass; ctx.fillRect(58, 92, 564, 332);
+
+      // Caminos empedrados
+      ctx.fillStyle = s.dirtEdge; ctx.fillRect(310, 198, 60, 210); ctx.fillRect(130, 272, 430, 44);
+      ctx.fillStyle = s.dirt; ctx.fillRect(314, 198, 52, 210); ctx.fillRect(134, 276, 422, 36);
+
+      // Iglesia de Manasija con contrafuertes y cúpulas
+      ctx.fillStyle = "#e3d1ad"; ctx.fillRect(250, 104, 180, 96);
+      ctx.fillStyle = "#b8a27c"; ctx.fillRect(244, 120, 10, 80); ctx.fillRect(426, 120, 10, 80);
+      ctx.fillStyle = "#4d6d87";
+      [285, 340, 395].forEach(cx => {
+        ctx.beginPath(); ctx.arc(cx, 104, 21, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#d4a33f"; ctx.fillRect(cx - 1, 72, 3, 12); ctx.fillRect(cx - 4, 76, 9, 3);
+        ctx.fillStyle = "#4d6d87";
+      });
+      // Puerta arqueada
+      ctx.fillStyle = "#3b2314"; ctx.fillRect(324, 164, 32, 36);
+
+      // Konak con tejas a dos aguas
+      ctx.fillStyle = "#d9c6a3"; ctx.fillRect(458, 108, 148, 58);
+      ctx.fillStyle = "#8c2f23"; ctx.fillRect(452, 96, 160, 16);
+      ctx.fillStyle = "#a83d2e"; ctx.fillRect(456, 100, 152, 6);
+
+      // Bašta con surcos labrados
+      ctx.fillStyle = "#5c3f26"; ctx.fillRect(114, 232, 64, 42);
+      state.tilled.forEach((t, i) => {
+        ctx.fillStyle = t ? "#362111" : "#785535";
+        ctx.fillRect(120, 238 + i * 9, 52, 5);
+      });
+      // Colmenas
+      [506, 526, 546].forEach(bx => {
+        ctx.fillStyle = "#c99536"; ctx.fillRect(bx, 272, 14, 18);
+        ctx.fillStyle = "#7a5318"; ctx.fillRect(bx - 1, 269, 16, 4);
+      });
+
+      // Árboles y vegetación
+      trees.forEach(t => this.drawTree(t, s));
+
+      // NPCs y jugador
+      this.drawMonk(280, 244, "#1b191d", "#e6be9e", "#cfd4dc", "larga", "Dimitrije", state.helped.dimitrije ? "✓" : "?", null, 0);
+      this.drawMonk(404, 332, "#1b191d", "#c9966f", "#4a3322", "corta", "Petar", state.helped.petar ? "✓" : "!", null, 0);
+    } else {
+      // Interior de la Iglesia
+      ctx.fillStyle = "#331f14"; ctx.fillRect(0, 0, worldW, worldH);
+      ctx.fillStyle = "#6e221e"; ctx.fillRect(298, 200, 84, 225);
+      // Iconostasio dorado
+      ctx.fillStyle = "#8a5a18"; ctx.fillRect(156, 98, 368, 76);
+      ctx.fillStyle = "#d4a33f"; ctx.fillRect(162, 104, 356, 6);
+      ctx.fillStyle = "#224670"; ctx.fillRect(302, 116, 76, 54);
+      ctx.fillStyle = "#f2cf78"; ctx.fillRect(336, 126, 8, 32); ctx.fillRect(328, 134, 24, 6);
+      // Candiles y velas
+      state.litCandles.forEach((lit, i) => {
+        const vx = 185 + i * 44;
+        ctx.fillStyle = "#e8d29c"; ctx.fillRect(vx, 268, 7, 16);
+        if (lit) {
+          const glow = ctx.createRadialGradient(vx + 3, 262, 2, vx + 3, 262, 28);
+          glow.addColorStop(0, "rgba(255,204,92,0.85)"); glow.addColorStop(1, "rgba(255,140,20,0)");
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(vx + 3, 262, 28, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff1a8"; ctx.fillRect(vx + 1, 259, 5, 6);
+        }
       });
     }
 
-    this.drawMonk(state.player.x, state.player.y, state.hegumeno.habit, state.hegumeno.skin, state.hegumeno.name, "★");
+    this.drawMonk(state.player.x, state.player.y, state.hegumeno.habit, state.hegumeno.skin, "#262329", state.hegumeno.beard, state.hegumeno.name, "★", state.player.action, state.player.walkPhase);
 
-    // Partículas de estación
+    // Efectos de acción
+    for (const e of this.effects) {
+      ctx.globalAlpha = Math.max(0, e.life / 0.65);
+      ctx.fillStyle = e.color; ctx.fillRect(e.x, e.y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
     if (state.scene === "yard" && (s.snow || s.id === "autumn")) {
       ctx.fillStyle = s.snow ? "#ffffff" : "#d97b29";
       for (const p of state.particles) ctx.fillRect(p.x, p.y, p.s * 2, p.s * 2);
     }
-
     ctx.restore();
 
-    // Tinte litúrgico nocturno
     if (state.hourIdx >= 2) {
-      ctx.fillStyle = state.hourIdx === 3 ? "rgba(18, 28, 62, 0.42)" : "rgba(140, 74, 28, 0.18)";
+      ctx.fillStyle = state.hourIdx === 3 ? "rgba(15, 24, 56, 0.44)" : "rgba(135, 70, 24, 0.18)";
       ctx.fillRect(0, 0, w, h);
     }
     ctx.restore();
@@ -503,6 +694,7 @@ const game = {
 
 const ui = {
   startGame() {
+    audio.ensure();
     state.hegumeno.name = document.getElementById("cfg-name").value.trim() || "Iguman Sava";
     state.hegumeno.monastery = document.getElementById("cfg-monastery").value.trim() || "Manastir Manasija";
     state.hegumeno.age = document.getElementById("cfg-age").value;
@@ -510,9 +702,10 @@ const ui = {
     state.hegumeno.habit = document.getElementById("cfg-habit").value;
     state.hegumeno.skin = document.getElementById("cfg-skin").value;
     document.getElementById("modal-creator").classList.remove("open");
-    game.save(); game.syncHud(); audio.bell(523, 0.8);
+    game.save(); game.syncHud(); audio.ringBell(false);
   },
   loadSaved() {
+    audio.ensure();
     if (game.load()) {
       document.getElementById("modal-creator").classList.remove("open");
       game.syncHud(); game.toast("Partida cargada.");
@@ -521,11 +714,9 @@ const ui = {
   showModal(title, html, choices = []) {
     document.getElementById("modal-title").textContent = title;
     document.getElementById("modal-body").innerHTML = html;
-    const box = document.getElementById("modal-choices");
-    box.innerHTML = "";
+    const box = document.getElementById("modal-choices"); box.innerHTML = "";
     choices.forEach(c => {
-      const b = document.createElement("button");
-      b.className = "btn"; b.textContent = c.label;
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = c.label;
       b.onclick = () => { c.fn(); game.syncHud(); game.save(); };
       box.appendChild(b);
     });
@@ -534,42 +725,35 @@ const ui = {
   closeModal() { document.getElementById("modal-box").classList.remove("open"); },
   openRule() {
     this.showModal("Regla Ora · Lege · Labora",
-      "<p><strong>ORA:</strong> Sin estudio nace el cisma; sin oración, la acedia.</p><p><strong>LEGE:</strong> Copia códices en la Pisarica; no descuides el pan.</p><p><strong>LABORA:</strong> Cultiva la Bašta y cuida el rebaño. Equilibra las tres barras.</p>");
+      "<p><strong>ORA:</strong> Velas, oración y campanas.</p><p><strong>LEGE:</strong> Transcribe manuscritos en la Pisarica.</p><p><strong>LABORA:</strong> Labra la Bašta, cosecha miel y ayuda a los monjes.</p>");
   },
   openLog() {
     this.showModal("Crónica de Manasija", "<ul>" + state.log.slice(-12).map(l => `<li>${l}</li>`).join("") + "</ul>");
   },
   openMenu() {
-    const json = JSON.stringify(state, null, 2);
-    this.showModal("Menú y Respaldo",
-      `<p>Audio: <strong>${audio.enabled ? "Activo" : "Silencio"}</strong></p>
-       <pre>${json.slice(0, 420)}...</pre>`,
+    this.showModal("Menú y Audio Monástico",
+      `<p>Ison y campanas: <strong>${audio.enabled ? "Activos" : "Silenciados"}</strong></p>
+       <p>Repique automático cada ${audio.bellInterval}s.</p>`,
       [
-        { label: audio.enabled ? "Silenciar campana" : "Activar campana", fn: () => { audio.enabled = !audio.enabled; this.closeModal(); } },
-        { label: "Copiar JSON de partida", fn: () => { navigator.clipboard?.writeText(json); game.toast("JSON copiado."); } },
+        { label: audio.enabled ? "Silenciar audio" : "Activar audio", fn: () => { audio.toggle(); this.closeModal(); } },
+        { label: "Repicar campana ahora", fn: () => { audio.ringBell(true); } },
         { label: "Borrar guardado", fn: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
       ]);
   }
 };
 
 canvas.addEventListener("pointerdown", (e) => {
+  audio.ensure();
   const rect = canvas.getBoundingClientRect();
   const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
-  const worldW = 640, worldH = 460;
-  const zoom = Math.max(rect.width / worldW, rect.height / worldH) * (rect.width < 700 ? 1.35 : 1.15);
+  const worldW = 680, worldH = 480;
+  const zoom = Math.max(rect.width / worldW, rect.height / worldH) * (rect.width < 700 ? 1.32 : 1.15);
   const wx = (tx - (rect.width / 2 - state.player.x * zoom)) / zoom;
   const wy = (ty - (rect.height / 2 - state.player.y * zoom)) / zoom;
-  state.player.x = Math.max(50, Math.min(590, wx));
-  state.player.y = Math.max(115, Math.min(410, wy));
+  state.player.x = Math.max(66, Math.min(614, wx));
+  state.player.y = Math.max(138, Math.min(426, wy));
   if (game.nearestSpot()) game.interact();
 });
-
-// Service Worker seguro para GitHub Pages (HTTPS)
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  const swCode = `self.addEventListener('install', e => e.waitUntil(caches.open('manastir-v1').then(c => c.addAll(['./'])))); self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));`;
-  const blob = new Blob([swCode], { type: "application/javascript" });
-  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-}
 
 let last = performance.now();
 function loop(now) {
