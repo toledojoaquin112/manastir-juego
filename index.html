@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#24170e" />
+  <meta name="theme-color" content="#1e140d" />
   <title>Manastir — Crónica de Lavra</title>
   <style>
     :root {
-      --bg-void: #120c08;
-      --parchment-hi: #f7ebd2;
-      --parchment-lo: #d9ba82;
-      --ink: #24160c;
-      --ink-soft: #5c3d1e;
-      --gold: #d6a43e;
-      --gold-deep: #6b4712;
-      --crimson: #7c241e;
-      --ok: #3e7a34;
-      --blue: #35699c;
-      --danger: #8f2922;
+      --bg-void: #110b07;
+      --parchment-hi: #f5e6c8;
+      --parchment-lo: #cfa96b;
+      --ink: #22140b;
+      --ink-soft: #59391b;
+      --gold: #d8a23a;
+      --gold-deep: #5e3d0f;
+      --crimson: #7e231c;
+      --ok: #3a7532;
+      --blue: #2f6496;
       --radius: 8px;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -37,39 +36,32 @@
 
     .frame {
       background:
-        radial-gradient(circle at top left, rgba(255, 248, 226, 0.55), transparent 55%),
+        radial-gradient(circle at top left, rgba(255, 246, 220, 0.55), transparent 55%),
         linear-gradient(180deg, var(--parchment-hi), var(--parchment-lo));
       border: 2px solid var(--gold-deep);
-      box-shadow: inset 0 0 0 2px rgba(214, 164, 62, 0.72), var(--shadow);
+      box-shadow: inset 0 0 0 2px rgba(216, 162, 58, 0.72), var(--shadow);
       border-radius: var(--radius); color: var(--ink);
     }
 
     .btn {
       appearance: none; border: 2px solid var(--gold-deep); border-radius: 6px;
-      background: linear-gradient(180deg, #fbf0d8, #d5ae63); color: var(--ink);
+      background: linear-gradient(180deg, #faedd3, #cfa559); color: var(--ink);
       font-weight: 700; font-size: 12px; padding: 6px 10px; cursor: pointer;
     }
-    .btn:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn:hover:not(:disabled) { filter: brightness(1.05); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.gold { background: linear-gradient(180deg, #ecc563, #a67418); color: #1d1107; }
-    .btn.danger { background: linear-gradient(180deg, #c95b4f, #7c241e); color: #fff4e6; border-color: #46120e; }
+    .btn.gold { background: linear-gradient(180deg, #ecc35d, #9f6d14); color: #1a0f06; }
 
     .hud-tl {
       position: fixed; top: 10px; left: 10px; z-index: 20;
-      width: min(282px, calc(100vw - 122px)); display: flex; flex-direction: column; gap: 6px;
+      width: min(290px, calc(100vw - 122px)); display: flex; flex-direction: column; gap: 6px;
     }
     .hud-card { padding: 7px 10px; font-size: 11.5px; }
     .hud-title { font-weight: 800; font-size: 13px; letter-spacing: 0.03em; }
     .hud-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
-
-    .pts-row {
-      display: flex; gap: 6px; margin-top: 5px; font-size: 11px; font-weight: 800;
-    }
-    .pt-badge {
-      padding: 2px 7px; border-radius: 999px; color: #fff8ea;
-      border: 1px solid rgba(0,0,0,0.35);
-    }
+    .pts-row { display: flex; gap: 6px; margin-top: 5px; font-size: 11px; font-weight: 800; }
+    .pt-badge { padding: 2px 7px; border-radius: 999px; color: #fff8ea; border: 1px solid rgba(0,0,0,.35); }
 
     .hud-tc {
       position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
@@ -85,8 +77,8 @@
       padding: 5px 8px; max-width: calc(100vw - 16px);
     }
     .pill {
-      padding: 3px 7px; border-radius: 5px; background: rgba(255,248,229,.78);
-      border: 1px solid var(--gold-deep); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      padding: 3px 6px; border-radius: 5px; background: rgba(255,247,225,.82);
+      border: 1px solid var(--gold-deep); font-size: 10px; font-weight: 700; white-space: nowrap;
     }
 
     .dpad {
@@ -109,21 +101,20 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .backdrop {
-      position: fixed; inset: 0; z-index: 50; background: rgba(11,7,4,.84);
+      position: fixed; inset: 0; z-index: 50; background: rgba(10,6,3,.85);
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .backdrop.open { display: flex; }
-    .modal { width: min(740px, 100%); max-height: 89dvh; overflow-y: auto; padding: 16px; }
+    .modal { width: min(760px, 100%); max-height: 89dvh; overflow-y: auto; padding: 16px; }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       border-bottom: 1px solid rgba(107,71,18,.35); padding-bottom: 8px; margin-bottom: 12px;
     }
     .modal-head h2, .modal-head h3 { margin: 0; font-size: 16px; }
-
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .card-item {
       border: 1.5px solid var(--gold-deep); border-radius: 7px; padding: 9px 11px;
-      background: rgba(255,250,236,.78); margin-bottom: 8px;
+      background: rgba(255,250,236,.8); margin-bottom: 8px;
     }
     .card-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
@@ -154,14 +145,14 @@
       <div class="hud-title" id="hud-name">KOLIBA DEL RESAVA</div>
       <div class="hud-sub" id="hud-stage">Etapa 0/6 · Iconostasio Nv.1</div>
       <div class="pts-row">
-        <span class="pt-badge" style="background:var(--ok)" title="Puntos de Trabajo (LABORA)">🟢 <span id="p-lab">5</span></span>
-        <span class="pt-badge" style="background:var(--blue)" title="Puntos de Estudio (LEGE)">🔵 <span id="p-leg">3</span></span>
-        <span class="pt-badge" style="background:var(--crimson)" title="Puntos de Oración (ORA)">🔴 <span id="p-ora">3</span></span>
+        <span class="pt-badge" style="background:var(--ok)">🟢 <span id="p-lab">6</span></span>
+        <span class="pt-badge" style="background:var(--blue)">🔵 <span id="p-leg">3</span></span>
+        <span class="pt-badge" style="background:var(--crimson)">🔴 <span id="p-ora">3</span></span>
       </div>
     </div>
     <div class="frame hud-card">
       <div class="card-row" style="font-size:11px">
-        <span id="hud-meta">Pueblo: 10% · Monjes: 0 · Peregrinos: 0</span>
+        <span id="hud-meta">Pueblo: 12% · Monjes: 0/1 · Peregrinos: 0</span>
         <button class="btn" style="padding:2px 7px;font-size:10px" onclick="game.advanceHour()">+Hora</button>
       </div>
     </div>
@@ -173,9 +164,10 @@
   </div>
 
   <div class="hud-r">
-    <button class="frame icon-btn" title="Tecnologías y Construcción" onclick="ui.openTech('build')">📜</button>
-    <button class="frame icon-btn" title="Monjes en Puestos (Automatización)" onclick="ui.openMonks()">👥</button>
-    <button class="frame icon-btn" title="Casa de Trabajo (Bancos)" onclick="ui.openWorkshop('carpentry')">⚙️</button>
+    <button class="frame icon-btn" title="Tecnologías y Planos" onclick="ui.openTech()">📜</button>
+    <button class="frame icon-btn" title="Monjes en Puestos" onclick="ui.openMonks()">👥</button>
+    <button class="frame icon-btn" title="Casa de Trabajo" onclick="ui.openWorkshop('carpentry')">⚙️</button>
+    <button class="frame icon-btn" title="Pueblo y Comercios" onclick="ui.openTown('tavern')">🏘️</button>
     <button class="frame icon-btn" title="Mapa de Serbia y Montenegro" onclick="ui.openMap()">🗺️</button>
     <button class="frame icon-btn" title="Campana" onclick="audio.ringBell(true)">🔔</button>
     <button class="frame icon-btn" title="Dormir / Siguiente día" onclick="game.sleepDay()">🌙</button>
@@ -189,18 +181,19 @@
   <button class="btn gold action-fab" id="fab-action" onclick="game.interact()">Acción</button>
 
   <div class="frame hud-bag">
-    <div class="pill">🪵 Troncos:<span id="r-log">4</span></div>
-    <div class="pill">🪚 Tablones:<span id="r-plank">2</span></div>
-    <div class="pill">⛏️ Mena:<span id="r-ore">2</span></div>
-    <div class="pill">🔩 Lingotes:<span id="r-ingot">1</span></div>
-    <div class="pill">🌾 Trigo:<span id="r-wheat">3</span>(🌱<span id="r-wseed">2</span>)</div>
-    <div class="pill">☁️ Algodón:<span id="r-cotton">2</span>(🌱<span id="r-cseed">2</span>)</div>
-    <div class="pill">🧵 Tela:<span id="r-cloth">1</span></div>
-    <div class="pill">🍯 Miel:<span id="r-honey">3</span></div>
-    <div class="pill">🕯️ Cera:<span id="r-wax">2</span>/Velas:<span id="r-candle">2</span></div>
-    <div class="pill">🍞 Pan:<span id="r-bread">10</span></div>
-    <div class="pill">📖 Códices:<span id="r-codex">1</span></div>
-    <div class="pill">🪙:<span id="r-coin">14</span></div>
+    <div class="pill">🪵:<span id="r-log">4</span></div>
+    <div class="pill">🪚:<span id="r-plank">2</span></div>
+    <div class="pill">⛏️:<span id="r-ore">2</span></div>
+    <div class="pill">🔩:<span id="r-ingot">1</span></div>
+    <div class="pill">🌾:<span id="r-wheat">3</span>(🌱<span id="r-wseed">2</span>)</div>
+    <div class="pill">☁️:<span id="r-cotton">2</span>(🌱<span id="r-cseed">2</span>)</div>
+    <div class="pill">🧪Abono:<span id="r-fert">1</span></div>
+    <div class="pill">🧵Hilo:<span id="r-thread">2</span>/Tela:<span id="r-cloth">1</span></div>
+    <div class="pill">🍯:<span id="r-honey">3</span></div>
+    <div class="pill">🕯️Cera:<span id="r-wax">2</span>/Velas:<span id="r-candle">2</span></div>
+    <div class="pill">🍞:<span id="r-bread">10</span></div>
+    <div class="pill">📖:<span id="r-codex">1</span></div>
+    <div class="pill">🪙:<span id="r-coin">16</span></div>
   </div>
 
   <div class="frame toast" id="toast"></div>
@@ -209,7 +202,7 @@
     <div class="frame modal">
       <div class="modal-head"><h2>Manastir — Crónica de Lavra</h2></div>
       <p style="font-size:13px;line-height:1.45;margin-top:0">
-        Empiezas solo en una choza en el campo. Extrae recursos, investiga tecnologías (🟢 Trabajo, 🔵 Estudio, 🔴 Oración), construye bancos y <strong>asigna monjes directamente a cada puesto</strong> para automatizar el monasterio como en <em>Graveyard Keeper</em>.
+        Estilo <em>Graveyard Keeper</em> con monjes: tala árboles (y carga troncos al hombro), cosecha trigo/algodón con abono, extrae cera e hilo para velas, visita el pueblo (taberna, campos, astrónomo, herrería) y asigna monjes a los bancos.
       </p>
       <div class="grid-form">
         <label>Nombre <input id="in-hero" value="Monje Jovan" maxlength="24" /></label>
@@ -240,43 +233,42 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "manastir_gk_monks_v1";
+  const SAVE_KEY = "manastir_gk_anim_v1";
   const HOURS = ["Laudes", "Labora", "Vísperas", "Completas"];
   const SEASONS = [
-    { name: "Proleće", grass: "#4c7d3c", path: "#9d764b", tree: "#55943e", sky: "#6fa4cc" },
-    { name: "Leto", grass: "#3e6c31", path: "#ab8350", tree: "#3b7d31", sky: "#4b89bd" },
-    { name: "Jesen", grass: "#8a5e2c", path: "#875c35", tree: "#cc6925", sky: "#b88a5d" },
-    { name: "Zima", grass: "#cfdce6", path: "#8e9ca9", tree: "#9bb2c4", sky: "#6c88a2" }
+    { name: "Proleće", grass: "#3d6931", path: "#8f673c", tree: "#467d34", sky: "#5789b0" },
+    { name: "Leto", grass: "#335c29", path: "#9c7546", tree: "#32692a", sky: "#3e75a3" },
+    { name: "Jesen", grass: "#754f25", path: "#78512d", tree: "#b85c20", sky: "#9e754d" },
+    { name: "Zima", grass: "#c2d0da", path: "#7f8d99", tree: "#8aa2b3", sky: "#5b758c" }
   ];
 
-  // Estaciones donde puedes colocar un monje físico (equivalente a puestos zombi)
   const STATIONS = [
-    { id: "none", name: "Libre / Descanso", scene: "yard", x: 250, y: 260, req: null, desc: "Recupera energía en el patio." },
-    { id: "lumber", name: "Aserradero (Afuera)", scene: "outside", x: 130, y: 230, req: null, desc: "Tala troncos y los convierte en tablones." },
-    { id: "quarry", name: "Cantera y Forja", scene: "outside", x: 545, y: 230, req: "workshop", desc: "Extrae mena y funde lingotes automáticamente." },
-    { id: "farm", name: "Campos Trigo/Algodón", scene: "yard", x: 145, y: 290, req: "fields", desc: "Siembra, cosecha y replanta semillas." },
-    { id: "apiary", name: "Colmenar y Velas", scene: "yard", x: 535, y: 340, req: "apiary", desc: "Recolecta miel/cera y moldea velas." },
-    { id: "loom", name: "Telar del Taller", scene: "yard", x: 535, y: 235, req: "workshop", desc: "Teje tela a partir del algodón cosechado." },
-    { id: "scribe", name: "Pisarica (Códices)", scene: "yard", x: 475, y: 155, req: "scriptorium", desc: "Copia manuscritos y genera puntos 🔵." },
-    { id: "chapel_pray", name: "Vigilia en Capilla", scene: "chapel", x: 290, y: 245, req: "chapel", desc: "Mantiene velas y genera puntos 🔴." }
+    { id: "none", name: "Libre / Descanso", scene: "yard", x: 250, y: 260, req: null },
+    { id: "lumber", name: "Aserradero (Afuera)", scene: "outside", x: 130, y: 215, req: null },
+    { id: "quarry", name: "Cantera y Forja", scene: "outside", x: 545, y: 215, req: "workshop" },
+    { id: "farm", name: "Campos Trigo/Algodón", scene: "yard", x: 145, y: 290, req: "fields" },
+    { id: "apiary", name: "Colmenar y Velas", scene: "yard", x: 535, y: 340, req: "apiary" },
+    { id: "loom", name: "Telar e Hilos", scene: "yard", x: 535, y: 235, req: "workshop" },
+    { id: "scribe", name: "Pisarica", scene: "yard", x: 475, y: 155, req: "scriptorium" },
+    { id: "chapel_pray", name: "Capilla", scene: "chapel", x: 290, y: 245, req: "chapel" }
   ];
 
   const BLUEPRINTS = [
     { id: "fields", stage: 1, name: "Campos de Trigo y Algodón", tech: { lab: 4, leg: 0, ora: 0 }, cost: { plank: 4, ingot: 1, coin: 4 }, desc: "Parcelas para trigo y algodón (4 cosechados = 1 semilla)." },
-    { id: "apiary", stage: 2, name: "Colmenar", tech: { lab: 8, leg: 2, ora: 0 }, cost: { plank: 6, ingot: 2, coin: 6 }, desc: "Produce miel y cera para fabricar velas y cirios." },
-    { id: "workshop", stage: 3, name: "Casa de Trabajo", tech: { lab: 12, leg: 4, ora: 2 }, cost: { plank: 8, ingot: 3, coin: 10 }, desc: "Carpintería, forja, yunque, telar y taller de velas." },
+    { id: "apiary", stage: 2, name: "Colmenar", tech: { lab: 8, leg: 2, ora: 0 }, cost: { plank: 6, ingot: 2, coin: 6 }, desc: "Produce miel y cera para el taller de velas." },
+    { id: "workshop", stage: 3, name: "Casa de Trabajo", tech: { lab: 12, leg: 4, ora: 2 }, cost: { plank: 8, ingot: 3, coin: 10 }, desc: "Carpintería, forja, yunque, telar e hilos." },
     { id: "scriptorium", stage: 4, name: "Pisarica", tech: { lab: 10, leg: 10, ora: 4 }, cost: { plank: 10, ingot: 4, cloth: 2, coin: 14 }, desc: "Transcripción bilingüe (cirílico + español)." },
     { id: "chapel", stage: 5, name: "Capilla e Iconostasio", tech: { lab: 14, leg: 12, ora: 10 }, cost: { plank: 12, ingot: 6, cloth: 3, candle: 4, coin: 20 }, desc: "Mejora el iconostasio y amplía el cupo de monjes." },
-    { id: "lavra", stage: 6, name: "Lavra Ortodoxa", tech: { lab: 22, leg: 20, ora: 18 }, cost: { plank: 18, ingot: 10, cloth: 6, candle: 8, coin: 35 }, desc: "Consagra el gran monasterio con cúpulas." }
+    { id: "lavra", stage: 6, name: "Lavra Ortodoxa", tech: { lab: 22, leg: 20, ora: 18 }, cost: { plank: 18, ingot: 10, cloth: 6, candle: 8, coin: 35 }, desc: "Consagra el monasterio con cúpulas." }
   ];
 
   const MONASTERIES = [
-    { id: "manasija", name: "Manasija (Serbia)", x: 170, y: 165, era: "1406–1418", hist: "Fortaleza y escuela de copistas fundada por Stefan Lazarević en el valle del Resava." },
-    { id: "ostrog", name: "Ostrog (Montenegro)", x: 510, y: 165, era: "Siglo XVII", hist: "Santuario excavado en el acantilado de Ostroška Greda por San Basilio; gran meta de peregrinación." },
-    { id: "cetinje", name: "Cetinje (Montenegro)", x: 170, y: 315, era: "Siglo XV", hist: "Sede metropolitana vinculada al Oktoih y a la memoria histórica montenegrina." },
-    { id: "studenica", name: "Studenica (Serbia)", x: 510, y: 315, era: "s. XII", hist: "Fundación de Stefan Nemanja que unió mármol románico y frescos bizantinos." },
-    { id: "moraca", name: "Morača (Montenegro)", x: 340, y: 135, era: "1252", hist: "Enclave en el cañón del río Morača, célebre por sus frescos medievales." },
-    { id: "athos", name: "Monte Athos", x: 340, y: 245, era: "s. X", hist: "Península de lavras y sketes cuya tradición hesicasta moldeó el monacato balcánico." }
+    { id: "manasija", name: "Manasija (Serbia)", x: 170, y: 165, era: "1406–1418", hist: "Fortaleza y escuela de copistas fundada por Stefan Lazarević." },
+    { id: "ostrog", name: "Ostrog (Montenegro)", x: 510, y: 165, era: "Siglo XVII", hist: "Santuario excavado en el acantilado por San Basilio." },
+    { id: "cetinje", name: "Cetinje (Montenegro)", x: 170, y: 315, era: "Siglo XV", hist: "Sede metropolitana vinculada al Oktoih." },
+    { id: "studenica", name: "Studenica (Serbia)", x: 510, y: 315, era: "s. XII", hist: "Fundación de Stefan Nemanja con frescos bizantinos." },
+    { id: "moraca", name: "Morača (Montenegro)", x: 340, y: 135, era: "1252", hist: "Enclave en el cañón del río Morača." },
+    { id: "athos", name: "Monte Athos", x: 340, y: 245, era: "s. X", hist: "Península de lavras y tradición hesicasta." }
   ];
 
   const MANUSCRIPTS = [
@@ -317,8 +309,7 @@
       }
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       if (this.gain && this.ctx) {
-        const target = state.scene === "chapel" ? 0.04 : 0.016;
-        this.gain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.35);
+        this.gain.gain.setTargetAtTime(state.scene === "chapel" ? 0.04 : 0.016, this.ctx.currentTime, 0.35);
       }
     },
     ringBell(notify = false) {
@@ -351,14 +342,14 @@
     day: 1, hourIdx: 0, seasonIdx: 0,
     approval: 12,
     log: 4, plank: 2, ore: 2, ingot: 1,
-    wheat: 3, wheatSeed: 2, cotton: 2, cottonSeed: 2, cloth: 1,
-    honey: 3, wax: 2, candle: 2, bread: 10, codex: 1, coin: 14,
+    wheat: 3, wheatSeed: 2, cotton: 2, cottonSeed: 2, fert: 1,
+    thread: 2, cloth: 1, honey: 3, wax: 2, candle: 2, bread: 10, codex: 1, coin: 16,
     wheatHarvested: 0, cottonHarvested: 0,
     monks: [],
     pilgrims: [],
     visited: [],
     autoAccum: 0,
-    player: { x: 340, y: 280, speed: 135, walk: 0, action: null, timer: 0 },
+    player: { x: 340, y: 280, speed: 138, walk: 0, facing: 1, action: null, timer: 0, carryingLogs: false },
     fx: []
   };
 
@@ -386,9 +377,9 @@
       clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove("show"), 2300);
     },
     burst(x, y, color) {
-      for (let i = 0; i < 12; i++) {
-        const a = (Math.PI * 2 * i) / 12;
-        state.fx.push({ x, y, vx: Math.cos(a) * 44, vy: Math.sin(a) * 44 - 18, life: 0.65, color });
+      for (let i = 0; i < 14; i++) {
+        const a = (Math.PI * 2 * i) / 14;
+        state.fx.push({ x, y, vx: Math.cos(a) * 52, vy: Math.sin(a) * 52 - 22, life: 0.72, color });
       }
     },
     save() {
@@ -404,7 +395,7 @@
           built: { ...state.built, ...(p.built || {}) },
           tools: { ...state.tools, ...(p.tools || {}) },
           pts: { ...state.pts, ...(p.pts || {}) },
-          player: { x: 340, y: 280, speed: 135, walk: 0, action: null, timer: 0 },
+          player: { x: 340, y: 280, speed: 138, walk: 0, facing: 1, action: null, timer: 0, carryingLogs: false },
           fx: []
         });
         return true;
@@ -419,14 +410,10 @@
         }));
       }
     },
-    // Automatización en tiempo real estilo zombis de Graveyard Keeper
     tickAutomation() {
       let produced = false;
       state.monks.forEach((m) => {
-        if (m.station === "none") {
-          m.energy = clamp(m.energy + 12, 0, 100);
-          return;
-        }
+        if (m.station === "none") { m.energy = clamp(m.energy + 12, 0, 100); return; }
         if (m.energy < 15) {
           if (state.bread > 0) { state.bread -= 1; m.energy = clamp(m.energy + 45, 0, 100); }
           else return;
@@ -434,7 +421,6 @@
         const mult = m.station === m.preferred ? 2 : 1;
         const yieldAmt = Math.max(1, Math.floor((m.stars * mult) / 2));
         m.energy = clamp(m.energy - 8, 0, 100);
-
         if (m.station === "lumber") {
           state.log += yieldAmt;
           if (state.built.workshop && state.log >= 2) { state.log -= 2; state.plank += 2; }
@@ -455,10 +441,10 @@
           state.pts.lab += 1; produced = true;
         } else if (m.station === "apiary" && state.built.apiary) {
           state.honey += yieldAmt; state.wax += yieldAmt;
-          if (state.built.workshop && state.wax >= 1) { state.wax -= 1; state.candle += 2; }
+          if (state.built.workshop && state.wax >= 1 && state.thread >= 1) { state.wax -= 1; state.thread -= 1; state.candle += 2; }
           state.pts.lab += 1; produced = true;
-        } else if (m.station === "loom" && state.built.workshop && state.cotton >= 3) {
-          state.cotton -= 3; state.cloth += 2; state.pts.lab += 1; produced = true;
+        } else if (m.station === "loom" && state.built.workshop && state.cotton >= 2) {
+          state.cotton -= 2; state.thread += 2; state.cloth += 1; state.pts.lab += 1; produced = true;
         } else if (m.station === "scribe" && state.built.scriptorium) {
           state.codex += 1; state.pts.leg += 2; produced = true;
         } else if (m.station === "chapel_pray" && state.built.chapel) {
@@ -480,8 +466,17 @@
           { id: "to_yard", label: "Monasterio", x: 340, y: 405 },
           { id: "chop_tree", label: "Talar Árbol", x: 130, y: 205 },
           { id: "mine_ore", label: "Picar Mena", x: 545, y: 205 },
-          { id: "seed_shop", label: "Semillas", x: 155, y: 335 },
+          { id: "to_town", label: "Ir al Pueblo", x: 155, y: 335 },
           { id: "to_map", label: "Mapa Caminos", x: 520, y: 335 }
+        ];
+      }
+      if (state.scene === "town") {
+        return [
+          { id: "to_outside", label: "Caminos", x: 340, y: 408 },
+          { id: "shop_tavern", label: "Taberna", x: 165, y: 215 },
+          { id: "shop_farm", label: "Cultivos/Abono", x: 515, y: 215 },
+          { id: "shop_astro", label: "Astrónomo", x: 165, y: 330 },
+          { id: "shop_smith", label: "Herrería", x: 515, y: 330 }
         ];
       }
       if (state.scene === "map") {
@@ -490,7 +485,7 @@
         return list;
       }
       const list = [
-        { id: "hut", label: "Choza/Planos", x: 340, y: 175 },
+        { id: "hut", label: "Planos/Tech", x: 340, y: 175 },
         { id: "to_outside", label: "Salir al Campo", x: 340, y: 412 }
       ];
       if (state.built.fields) {
@@ -504,15 +499,14 @@
       return list;
     },
     nearest() {
-      return this.hotspots().find((h) => Math.hypot(h.x - state.player.x, h.y - state.player.y) < 56) || null;
+      return this.hotspots().find((h) => Math.hypot(h.x - state.player.x, h.y - state.player.y) < 58) || null;
     },
     nearestPilgrim() {
       if (state.scene !== "outside") return null;
       return state.pilgrims.find((p) => !p.helped && Math.hypot(p.x - state.player.x, p.y - state.player.y) < 54) || null;
     },
     advanceHour() {
-      audio.ensure();
-      this.tickAutomation();
+      audio.ensure(); this.tickAutomation();
       state.hourIdx = (state.hourIdx + 1) % HOURS.length;
       if (state.hourIdx === 0 || state.hourIdx === 2) audio.ringBell(false);
       if (state.hourIdx === 0) this.sleepDay(true);
@@ -532,85 +526,70 @@
       audio.ensure();
       const pil = this.nearestPilgrim();
       if (pil) {
-        ui.showGeneric(pil.name,
-          `<p>Un peregrino en los caminos de Serbia y Montenegro aguarda tu auxilio.</p>`,
-          [
-            { label: "Orar juntos (+2 🔴, +2 🪙)", cls: "btn", onClick: () => { state.pts.ora += 2; state.coin += 2; pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } },
-            { label: "Dar pan (-1 🍞, +5 🪙)", cls: "btn", onClick: () => { if (state.bread < 1) { game.toast("Sin pan."); return; } state.bread -= 1; state.coin += 5; state.approval = clamp(state.approval + 4, 0, 100); pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } },
-            { label: "Bendecir (+6 🪙, +3 Pueblo)", cls: "btn gold", onClick: () => { state.coin += 6; state.approval = clamp(state.approval + 3, 0, 100); pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } }
-          ]
-        );
+        ui.showGeneric(pil.name, `<p>Peregrino en el camino de Serbia y Montenegro.</p>`, [
+          { label: "Orar (+2 🔴, +2 🪙)", cls: "btn", onClick: () => { state.pts.ora += 2; state.coin += 2; pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } },
+          { label: "Dar pan (-1 🍞, +5 🪙)", cls: "btn", onClick: () => { if (state.bread < 1) { game.toast("Sin pan."); return; } state.bread -= 1; state.coin += 5; state.approval = clamp(state.approval + 4, 0, 100); pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } },
+          { label: "Bendecir (+6 🪙, +3 Pueblo)", cls: "btn gold", onClick: () => { state.coin += 6; state.approval = clamp(state.approval + 3, 0, 100); pil.helped = true; ui.closeGeneric(); game.sync(); game.save(); } }
+        ]);
         return;
       }
       const spot = this.nearest();
-      if (!spot) { ui.openTech("build"); return; }
+      if (!spot) { ui.openTech(); return; }
       const p = state.player;
-      if (spot.id === "chapel") { state.scene = "chapel"; p.x = 340; p.y = 355; audio.ensure(); audio.ringBell(false); this.sync(); return; }
-      if (spot.id === "exit") { state.scene = "yard"; p.x = 205; p.y = 188; audio.ensure(); this.sync(); return; }
+      if (spot.id === "chapel") { state.scene = "chapel"; p.x = 340; p.y = 355; audio.ringBell(false); this.sync(); return; }
+      if (spot.id === "exit") { state.scene = "yard"; p.x = 205; p.y = 188; this.sync(); return; }
       if (spot.id === "to_outside") { state.scene = "outside"; p.x = 340; p.y = 355; this.spawnPilgrimsIfReady(); this.sync(); return; }
-      if (spot.id === "to_yard") { state.scene = "yard"; p.x = 340; p.y = 365; this.sync(); return; }
+      if (spot.id === "to_town") { state.scene = "town"; p.x = 340; p.y = 365; p.carryingLogs = false; this.sync(); return; }
       if (spot.id === "to_map") { state.scene = "map"; p.x = 340; p.y = 355; this.sync(); return; }
-      if (spot.id === "hut") { ui.openTech("build"); return; }
+      if (spot.id === "hut") { ui.openTech(); return; }
       if (spot.id === "workshop") { ui.openWorkshop("carpentry"); return; }
+      if (spot.id === "shop_tavern") { ui.openTown("tavern"); return; }
+      if (spot.id === "shop_farm") { ui.openTown("farm"); return; }
+      if (spot.id === "shop_astro") { ui.openTown("astro"); return; }
+      if (spot.id === "shop_smith") { ui.openTown("smith"); return; }
       if (spot.id.startsWith("visit_")) {
         const reg = spot.reg;
         if (!state.visited.includes(reg.id)) { state.visited.push(reg.id); state.coin += 5; state.pts.leg += 3; }
         state.approval = clamp(state.approval + 2, 0, 100);
-        ui.showGeneric(`${reg.name} (${reg.era})`, `<p>${reg.hist}</p><p><strong>Visita registrada</strong> · +3 🔵 Estudio y Pueblo +2%.</p>`);
+        ui.showGeneric(`${reg.name} (${reg.era})`, `<p>${reg.hist}</p><p><strong>Visita registrada</strong> · +3 🔵 Estudio.</p>`);
         this.sync(); this.save(); return;
       }
       if (spot.id === "chop_tree") {
         const gain = 2 + state.tools.axe;
         state.log += gain; state.pts.lab += 2;
-        p.action = "till"; p.timer = 0.8; this.burst(spot.x, spot.y, "#8b5a2b");
-        this.toast(`Talaste +${gain} Troncos (+2 🟢).`);
+        p.action = "chop"; p.timer = 1.05; p.carryingLogs = true;
+        this.burst(spot.x, spot.y, "#9e6632"); this.toast(`Talaste +${gain} Troncos (llevando al hombro).`);
       } else if (spot.id === "mine_ore") {
         const gain = 1 + state.tools.hammer;
         state.ore += gain; state.pts.lab += 2;
-        p.action = "till"; p.timer = 0.8; this.burst(spot.x, spot.y, "#9aa7b2");
-        this.toast(`Extrajiste +${gain} Mena (+2 🟢).`);
-      } else if (spot.id === "seed_shop") {
-        ui.showGeneric("Puesto de Semillas (Fuera del Monasterio)",
-          "<p>Compra semillas para cultivar en tus campos.</p>",
-          [
-            { label: "Comprar 3 Semillas de Trigo (4 🪙)", cls: "btn", onClick: () => { if (state.coin < 4) { game.toast("Faltan monedas."); return; } state.coin -= 4; state.wheatSeed += 3; game.sync(); game.save(); game.toast("+3 Semillas de trigo."); } },
-            { label: "Comprar 3 Semillas de Algodón (5 🪙)", cls: "btn gold", onClick: () => { if (state.coin < 5) { game.toast("Faltan monedas."); return; } state.coin -= 5; state.cottonSeed += 3; game.sync(); game.save(); game.toast("+3 Semillas de algodón."); } }
-          ]
-        );
-        return;
-      } else if (spot.id === "wheat") {
-        if (state.wheatSeed < 1) { game.toast("Compra semillas de trigo afuera."); return; }
-        state.wheatSeed -= 1;
-        const gain = 2 + state.tools.hoe;
-        state.wheat += gain; state.wheatHarvested += gain;
-        const bonusSeeds = Math.floor(state.wheatHarvested / 4);
-        if (bonusSeeds > 0) { state.wheatSeed += bonusSeeds; state.wheatHarvested %= 4; }
-        state.pts.lab += 2;
-        p.action = "till"; p.timer = 0.8; this.burst(spot.x, spot.y, "#d4a843");
-        this.toast(`Trigo +${gain}${bonusSeeds ? ` (+${bonusSeeds} semilla por cada 4)` : ""}.`);
-      } else if (spot.id === "cotton") {
-        if (state.cottonSeed < 1) { game.toast("Compra semillas de algodón afuera."); return; }
-        state.cottonSeed -= 1;
-        const gain = 2 + state.tools.hoe;
-        state.cotton += gain; state.cottonHarvested += gain;
-        const bonusSeeds = Math.floor(state.cottonHarvested / 4);
-        if (bonusSeeds > 0) { state.cottonSeed += bonusSeeds; state.cottonHarvested %= 4; }
-        state.pts.lab += 2;
-        p.action = "till"; p.timer = 0.8; this.burst(spot.x, spot.y, "#f5f2ea");
-        this.toast(`Algodón +${gain}${bonusSeeds ? ` (+${bonusSeeds} semilla por cada 4)` : ""}.`);
+        p.action = "mine"; p.timer = 1.0; this.burst(spot.x, spot.y, "#b5c2cc"); this.toast(`Extrajiste +${gain} Mena.`);
+      } else if (spot.id === "wheat" || spot.id === "cotton") {
+        const isW = spot.id === "wheat";
+        const seedKey = isW ? "wheatSeed" : "cottonSeed";
+        const resKey = isW ? "wheat" : "cotton";
+        const cntKey = isW ? "wheatHarvested" : "cottonHarvested";
+        if (state[seedKey] < 1) { game.toast("Compra semillas en el Pueblo."); return; }
+        state[seedKey] -= 1;
+        const usedFert = state.fert > 0 ? 1 : 0;
+        if (usedFert) state.fert -= 1;
+        const gain = 2 + state.tools.hoe + (usedFert * 2);
+        state[resKey] += gain; state[cntKey] += gain;
+        const bonusSeeds = Math.floor(state[cntKey] / 4);
+        if (bonusSeeds > 0) { state[cntKey] -= bonusSeeds * 4; state[seedKey] += bonusSeeds + (usedFert ? 1 : 0); }
+        state.pts.lab += 2; p.action = "farm"; p.timer = 1.0;
+        this.burst(spot.x, spot.y, isW ? "#e3b84b" : "#f7f4ec");
+        this.toast(`${isW ? "Trigo" : "Algodón"} +${gain}${usedFert ? " (abonado)" : ""}${bonusSeeds ? ` (+${bonusSeeds} semilla)` : ""}.`);
       } else if (spot.id === "apiary") {
         state.honey += 2; state.wax += 2; state.pts.lab += 2;
-        p.action = "till"; p.timer = 0.8; this.burst(spot.x, spot.y, "#f0c14b");
-        this.toast("Colmenas: +2 Miel y +2 Cera.");
+        p.action = "honey"; p.timer = 0.9; this.burst(spot.x, spot.y, "#f2c348"); this.toast("Colmenas: +2 Miel y +2 Cera.");
       } else if (spot.id === "candle_use") {
         if (state.candle < 1) { game.toast("Fabrica velas en la Casa de Trabajo."); return; }
-        state.candle -= 1; state.pts.ora += 3; state.approval = clamp(state.approval + 2, 0, 100);
-        p.action = "pray"; p.timer = 0.9; this.burst(spot.x, spot.y - 16, "#ffb84d");
-        this.toast("Encendiste una vela (+3 🔴).");
+        state.candle -= 1; state.pts.ora += 3; p.action = "pray"; p.timer = 1.0;
+        this.burst(spot.x, spot.y - 16, "#ffb84d"); this.toast("Encendiste una vela (+3 🔴).");
       } else if (spot.id === "iconostasis") {
         const cost = state.iconostasisLv * 8;
         ui.showGeneric(`Iconostasio · Nivel ${state.iconostasisLv}`,
-          `<p>Mejorar el iconostasio eleva la oración y la acogida de peregrinos.</p><p>Coste: <strong>${cost} 🪙</strong> y <strong>2 Velas</strong>.</p>`,
+          `<p>Coste de mejora: <strong>${cost} 🪙</strong> y <strong>2 Velas</strong>.</p>`,
           [
             { label: "Orar (+3 🔴)", cls: "btn", onClick: () => { state.pts.ora += 3; p.action = "pray"; p.timer = 1; ui.closeGeneric(); game.sync(); game.save(); } },
             { label: "Mejorar Iconostasio", cls: "btn gold", onClick: () => {
@@ -625,7 +604,7 @@
         const ms = MANUSCRIPTS[(state.day + state.codex) % MANUSCRIPTS.length];
         ui.showGeneric(`Pisarica · ${ms.title}`,
           `<div class="scripture"><div class="cyrillic">${ms.cyr}</div><div class="translation">(${ms.es})</div></div>
-           <label>Transcribe abajo lo que está entre paréntesis en español:<input id="tx-in" placeholder="${ms.es}" autocomplete="off" /></label>
+           <label>Transcribe abajo:<input id="tx-in" placeholder="${ms.es}" autocomplete="off" /></label>
            <div class="feedback" id="tx-fb"></div>`,
           [
             { label: "Copiar guía", cls: "btn", onClick: () => { const el = document.getElementById("tx-in"); if (el) { el.value = ms.es; el.focus(); } } },
@@ -633,7 +612,7 @@
               const el = document.getElementById("tx-in");
               if (normalize(el && el.value) === normalize(ms.es)) {
                 state.codex += 1 + Math.floor(state.tools.stylus / 2); state.pts.leg += 4; state.coin += 4;
-                p.action = "write"; p.timer = 1; ui.closeGeneric(); game.sync(); game.save(); game.toast("Códice transcrito (+4 🔵).");
+                p.action = "write"; p.timer = 1; ui.closeGeneric(); game.sync(); game.save(); game.toast("Códice listo (+4 🔵).");
               } else { const fb = document.getElementById("tx-fb"); if (fb) fb.textContent = `Escribe: "${ms.es}"`; }
             }}
           ]
@@ -651,19 +630,18 @@
       document.getElementById("p-leg").textContent = state.pts.leg;
       document.getElementById("p-ora").textContent = state.pts.ora;
       document.getElementById("hud-meta").textContent = `Pueblo:${state.approval}% · Monjes:${state.monks.length}/${this.monkCap()} · Peregrinos:${state.pilgrims.length}`;
-      const placeMap = { yard: "Monasterio", outside: "Campo y Caminos", map: "Mapa Balcánico", chapel: "Capilla" };
+      const placeMap = { yard: "Monasterio", outside: "Campo y Caminos", town: "Pueblo", map: "Mapa Balcánico", chapel: "Capilla" };
       document.getElementById("hud-clock").textContent = `Día ${state.day} · ${HOURS[state.hourIdx]}`;
       document.getElementById("hud-place").textContent = `${placeMap[state.scene]} · ${SEASONS[state.seasonIdx].name}`;
       const set = (id, v) => { document.getElementById(id).textContent = v; };
       set("r-log", state.log); set("r-plank", state.plank); set("r-ore", state.ore); set("r-ingot", state.ingot);
       set("r-wheat", state.wheat); set("r-wseed", state.wheatSeed); set("r-cotton", state.cotton); set("r-cseed", state.cottonSeed);
-      set("r-cloth", state.cloth); set("r-honey", state.honey); set("r-wax", state.wax); set("r-candle", state.candle);
-      set("r-bread", state.bread); set("r-codex", state.codex); set("r-coin", state.coin);
+      set("r-fert", state.fert); set("r-thread", state.thread); set("r-cloth", state.cloth); set("r-honey", state.honey);
+      set("r-wax", state.wax); set("r-candle", state.candle); set("r-bread", state.bread); set("r-codex", state.codex); set("r-coin", state.coin);
     },
     update(dt) {
       audio.bellAccum += dt;
       if (audio.bellAccum >= 65) { audio.bellAccum = 0; audio.ringBell(false); }
-      // Tick automático cada 9 segundos (como estaciones zombi trabajando solas)
       if (state.monks.length > 0) {
         state.autoAccum += dt;
         if (state.autoAccum >= 9) { state.autoAccum = 0; this.tickAutomation(); }
@@ -675,33 +653,66 @@
       if (keys.has("d") || keys.has("arrowright")) dx += 1;
       const p = state.player;
       if (dx || dy) {
+        if (dx) p.facing = Math.sign(dx);
         const l = Math.hypot(dx, dy);
         p.x = clamp(p.x + (dx / l) * p.speed * dt, 76, 604);
         p.y = clamp(p.y + (dy / l) * p.speed * dt, 128, 412);
-        p.walk += dt * 9;
+        p.walk += dt * 11;
       } else p.walk = 0;
-      if (p.timer > 0) { p.timer = Math.max(0, p.timer - dt); if (!p.timer) p.action = null; }
+      if (p.timer > 0) { p.timer = Math.max(0, p.timer - dt); if (!p.timer) { p.action = null; p.carryingLogs = false; } }
       for (let i = state.fx.length - 1; i >= 0; i--) {
-        const e = state.fx[i]; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 65 * dt; e.life -= dt;
+        const e = state.fx[i]; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 70 * dt; e.life -= dt;
         if (e.life <= 0) state.fx.splice(i, 1);
       }
     },
-    drawFigure(x, y, skin, beard, label, color = "#1c191f", working = false) {
-      const bob = Math.sin(working ? performance.now() * 0.014 : state.player.walk) * 1.6;
-      ctx.fillStyle = "rgba(0,0,0,.32)"; ctx.beginPath(); ctx.ellipse(x, y + 14, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = color; ctx.fillRect(x - 9, y - 4, 18, 17);
-      ctx.fillStyle = skin; ctx.fillRect(x - 7, y - 15 + bob, 14, 13);
-      ctx.fillStyle = "#24160d"; ctx.fillRect(x - 4, y - 11 + bob, 2, 2); ctx.fillRect(x + 2, y - 11 + bob, 2, 2);
-      ctx.fillStyle = "#3b2c23";
+    drawFigure(x, y, skin, beard, label, color = "#17141a", opts = {}) {
+      const moving = opts.walk > 0.05;
+      const bob = opts.working ? Math.sin(performance.now() * 0.016) * 1.8 : (moving ? Math.abs(Math.sin(opts.walk)) * -2.6 : 0);
+      const legSwing = moving ? Math.sin(opts.walk) * 3.5 : 0;
+      // Sombra estilo Graveyard Keeper
+      ctx.fillStyle = "rgba(0,0,0,.38)"; ctx.beginPath(); ctx.ellipse(x, y + 15, 12, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Piernas
+      ctx.fillStyle = "#100d12";
+      ctx.fillRect(x - 6, y + 6 + legSwing * 0.4, 4, 8);
+      ctx.fillRect(x + 2, y + 6 - legSwing * 0.4, 4, 8);
+      // Túnica con contorno oscuro
+      ctx.fillStyle = "#0b090c"; ctx.fillRect(x - 10, y - 5 + bob, 20, 17);
+      ctx.fillStyle = color; ctx.fillRect(x - 9, y - 4 + bob, 18, 15);
+      // Troncos al hombro si está cargando
+      if (opts.carryingLogs) {
+        ctx.fillStyle = "#5c3818"; ctx.fillRect(x - 15, y - 10 + bob, 30, 6);
+        ctx.fillStyle = "#8a5729"; ctx.fillRect(x - 14, y - 9 + bob, 28, 3);
+      }
+      // Cabeza
+      ctx.fillStyle = "#1a110a"; ctx.fillRect(x - 8, y - 16 + bob, 16, 14);
+      ctx.fillStyle = skin; ctx.fillRect(x - 7, y - 15 + bob, 14, 12);
+      ctx.fillStyle = "#1f130a"; ctx.fillRect(x - 4, y - 11 + bob, 2, 2); ctx.fillRect(x + 2, y - 11 + bob, 2, 2);
+      ctx.fillStyle = "#3a291e";
       if (beard === "corta") ctx.fillRect(x - 5, y - 5 + bob, 10, 3);
       if (beard === "media") ctx.fillRect(x - 6, y - 5 + bob, 12, 6);
       if (beard === "larga") ctx.fillRect(x - 6, y - 5 + bob, 12, 10);
-      ctx.fillStyle = "#151218"; ctx.fillRect(x - 8, y - 20 + bob, 16, 6);
-      if (working) { ctx.fillStyle = "#e8c563"; ctx.fillRect(x + 10, y - 4 + bob, 8, 4); }
-      if (label) {
-        ctx.fillStyle = "rgba(18,12,7,.78)"; ctx.fillRect(x - 44, y + 18, 88, 13);
-        ctx.fillStyle = "#f7ebd2"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, x, y + 27);
+      // Kamilavka
+      ctx.fillStyle = "#0d0b0e"; ctx.fillRect(x - 9, y - 21 + bob, 18, 6);
+      // Animación de herramienta (talar / picar / cultivar)
+      if (opts.action === "chop" || opts.action === "mine") {
+        const swing = Math.sin(performance.now() * 0.025) * 0.9;
+        ctx.save(); ctx.translate(x + (opts.facing || 1) * 9, y - 3 + bob); ctx.rotate(swing);
+        ctx.fillStyle = "#7a4c22"; ctx.fillRect(0, -10, 3, 14);
+        ctx.fillStyle = opts.action === "chop" ? "#cfd8df" : "#9aa8b4"; ctx.fillRect(-3, -12, 9, 5);
+        ctx.restore();
+      } else if (opts.action === "farm") {
+        ctx.fillStyle = "#8a5a2b"; ctx.fillRect(x + 8, y - 8 + Math.sin(performance.now() * 0.02) * 5, 3, 16);
       }
+      if (label) {
+        ctx.fillStyle = "rgba(15,10,6,.82)"; ctx.fillRect(x - 46, y + 19, 92, 13);
+        ctx.fillStyle = "#f7ebd2"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, x, y + 28);
+      }
+    },
+    drawBench(x, y, label, accent) {
+      ctx.fillStyle = "#2b190d"; ctx.fillRect(x - 28, y - 8, 56, 20);
+      ctx.fillStyle = "#754720"; ctx.fillRect(x - 26, y - 6, 52, 15);
+      ctx.fillStyle = accent; ctx.fillRect(x - 16, y - 12, 12, 6);
+      ctx.fillStyle = "#f7ebd2"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, x, y + 20);
     },
     render() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -714,43 +725,61 @@
       ctx.save(); ctx.translate(w / 2 - state.player.x * zoom, h / 2 - state.player.y * zoom); ctx.scale(zoom, zoom);
 
       if (state.scene === "chapel") {
-        ctx.fillStyle = "#331f14"; ctx.fillRect(0, 0, 680, 480);
+        ctx.fillStyle = "#2b190f"; ctx.fillRect(0, 0, 680, 480);
         ctx.fillStyle = "#8a5a18"; ctx.fillRect(156, 98, 368, 76);
         ctx.fillStyle = "#224670"; ctx.fillRect(302, 116, 76, 54);
+      } else if (state.scene === "town") {
+        ctx.fillStyle = "#5a6b48"; ctx.fillRect(0, 0, 680, 480);
+        ctx.fillStyle = "#967046"; ctx.fillRect(140, 210, 400, 130);
+        [["Taberna", 165, 215, "#8f3b26"], ["Cultivos", 515, 215, "#5c8c38"], ["Astrónomo", 165, 330, "#2f5788"], ["Herrería", 515, 330, "#4a4e54"]].forEach(([t, x, y, c]) => {
+          ctx.fillStyle = c; ctx.fillRect(x - 42, y - 34, 84, 28);
+          ctx.fillStyle = "#f7ebd2"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center"; ctx.fillText(t, x, y - 16);
+        });
       } else if (state.scene === "map") {
-        ctx.fillStyle = "#4d7857"; ctx.fillRect(0, 0, 680, 480);
+        ctx.fillStyle = "#456e50"; ctx.fillRect(0, 0, 680, 480);
         ctx.strokeStyle = "#d9ba82"; ctx.lineWidth = 4;
         MONASTERIES.forEach((m) => { ctx.beginPath(); ctx.moveTo(340, 245); ctx.lineTo(m.x, m.y); ctx.stroke(); });
       } else if (state.scene === "outside") {
         ctx.fillStyle = s.grass; ctx.fillRect(0, 0, 680, 480);
         ctx.fillStyle = s.path; ctx.fillRect(130, 200, 420, 22); ctx.fillRect(326, 200, 28, 210);
+        // Árboles y mena
+        ctx.fillStyle = s.tree; ctx.beginPath(); ctx.arc(130, 178, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#6c7a86"; ctx.beginPath(); ctx.arc(545, 182, 20, 0, Math.PI * 2); ctx.fill();
         state.pilgrims.forEach((p) => this.drawFigure(p.x, p.y, "#e2ba96", "corta", p.helped ? "✓" : p.name.split(" ")[1], "#4e5d6c"));
       } else {
         ctx.fillStyle = s.grass; ctx.fillRect(0, 0, 680, 480);
-        if (state.built.lavra) { ctx.fillStyle = "#7a7064"; ctx.fillRect(42, 74, 596, 368); ctx.fillStyle = s.grass; ctx.fillRect(54, 86, 572, 344); }
+        if (state.built.lavra) { ctx.fillStyle = "#6f665c"; ctx.fillRect(42, 74, 596, 368); ctx.fillStyle = s.grass; ctx.fillRect(54, 86, 572, 344); }
         ctx.fillStyle = s.path; ctx.fillRect(318, 175, 44, 240); ctx.fillRect(145, 275, 390, 26);
-        ctx.fillStyle = "#8c5c32"; ctx.fillRect(298, 152, 84, 46);
-        if (state.built.lavra) { ctx.fillStyle = "#4d6d87"; [295, 340, 385].forEach((cx) => { ctx.beginPath(); ctx.arc(cx, 124, 17, Math.PI, 0); ctx.fill(); }); }
+        ctx.fillStyle = "#82542b"; ctx.fillRect(298, 152, 84, 46);
+        if (state.built.workshop) {
+          this.drawBench(535, 218, "Carp/Forja/Yunque", "#9aa8b4");
+          this.drawBench(535, 255, "Telar/Hilos", "#efe9da");
+        }
+        if (state.built.apiary) this.drawBench(535, 355, "Colmenas/Velas", "#e8b938");
+        if (state.built.lavra) { ctx.fillStyle = "#486882"; [295, 340, 385].forEach((cx) => { ctx.beginPath(); ctx.arc(cx, 124, 17, Math.PI, 0); ctx.fill(); }); }
       }
 
-      // Dibuja cada monje físicamente en la estación donde está asignado
       state.monks.forEach((m, i) => {
         const st = STATIONS.find((x) => x.id === m.station) || STATIONS[0];
         if (st.scene === state.scene) {
           const offset = (i % 3) * 26 - 26;
-          this.drawFigure(st.x + offset, st.y + 18, m.skin, m.beard, `${m.name.split(" ")[1]} ★${m.stars}`, "#1c191f", m.station !== "none");
+          this.drawFigure(st.x + offset, st.y + 18, m.skin, m.beard, `${m.name.split(" ")[1]} ★${m.stars}`, "#17141a", { working: m.station !== "none" });
         }
       });
 
       this.hotspots().forEach((h) => {
-        ctx.fillStyle = "#f7ebd2"; ctx.fillRect(h.x - 42, h.y - 10, 84, 18);
-        ctx.strokeStyle = "#6b4712"; ctx.strokeRect(h.x - 42, h.y - 10, 84, 18);
-        ctx.fillStyle = "#24160c"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#f7ebd2"; ctx.fillRect(h.x - 44, h.y - 10, 88, 18);
+        ctx.strokeStyle = "#5e3d0f"; ctx.strokeRect(h.x - 44, h.y - 10, 88, 18);
+        ctx.fillStyle = "#22140b"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(h.label, h.x, h.y + 2);
       });
 
-      this.drawFigure(state.player.x, state.player.y, state.hero.skin, state.hero.beard, state.hero.name);
-      state.fx.forEach((e) => { ctx.globalAlpha = clamp(e.life / 0.65, 0, 1); ctx.fillStyle = e.color; ctx.fillRect(e.x, e.y, 4, 4); });
+      const p = state.player;
+      this.drawFigure(p.x, p.y, state.hero.skin, state.hero.beard, state.hero.name, "#17141a", {
+        walk: p.walk, action: p.action, facing: p.facing, carryingLogs: p.carryingLogs
+      });
+
+      state.fx.forEach((e) => { ctx.globalAlpha = clamp(e.life / 0.72, 0, 1); ctx.fillStyle = e.color; ctx.fillRect(e.x, e.y, 4, 4); });
       ctx.globalAlpha = 1; ctx.restore();
       if (state.hourIdx >= 2) { ctx.fillStyle = state.hourIdx === 3 ? "rgba(15,24,56,.42)" : "rgba(135,70,24,.18)"; ctx.fillRect(0, 0, w, h); }
       ctx.restore();
@@ -782,23 +811,16 @@
     closeGeneric() { document.getElementById("modal-generic").classList.remove("open"); },
     openTech() {
       const html = BLUEPRINTS.map((bp) => {
-        const done = state.built[bp.id];
-        const c = bp.cost, t = bp.tech;
-        const hasTech = state.pts.lab >= t.lab && state.pts.leg >= t.leg && state.pts.ora >= t.ora;
-        const hasMat = state.plank >= (c.plank || 0) && state.ingot >= (c.ingot || 0) && state.cloth >= (c.cloth || 0) && state.candle >= (c.candle || 0) && state.coin >= (c.coin || 0);
-        return `<div class="card-item"><div class="card-row"><div>
-          <strong>${bp.stage}. ${bp.name}</strong> ${done ? "✓" : ""}<br>
-          <small style="color:var(--ink-soft)">${bp.desc}</small><br>
-          <small>Tech: 🟢${t.lab} 🔵${t.leg} 🔴${t.ora} · Mat: 🪚${c.plank||0} 🔩${c.ingot||0} 🧵${c.cloth||0} 🕯️${c.candle||0} 🪙${c.coin||0}</small>
-        </div><button class="btn gold" ${done || !hasTech || !hasMat ? "disabled" : ""} onclick="ui.build('${bp.id}')">${done ? "Construido" : "Desbloquear"}</button></div></div>`;
+        const done = state.built[bp.id], c = bp.cost, t = bp.tech;
+        const ok = !done && state.pts.lab >= t.lab && state.pts.leg >= t.leg && state.pts.ora >= t.ora &&
+          state.plank >= (c.plank || 0) && state.ingot >= (c.ingot || 0) && state.cloth >= (c.cloth || 0) && state.candle >= (c.candle || 0) && state.coin >= (c.coin || 0);
+        return `<div class="card-item"><div class="card-row"><div><strong>${bp.stage}. ${bp.name}</strong> ${done ? "✓" : ""}<br><small>${bp.desc}</small><br><small>🟢${t.lab} 🔵${t.leg} 🔴${t.ora} · 🪚${c.plank||0} 🔩${c.ingot||0} 🧵${c.cloth||0} 🕯️${c.candle||0} 🪙${c.coin||0}</small></div><button class="btn gold" ${ok ? "" : "disabled"} onclick="ui.build('${bp.id}')">${done ? "Listo" : "Levantar"}</button></div></div>`;
       }).join("");
-      this.showGeneric("Tecnologías y Planos (🟢 🔵 🔴)", html);
+      this.showGeneric("Tecnologías y Planos", html);
     },
     build(id) {
       const bp = BLUEPRINTS.find((b) => b.id === id); if (!bp || state.built[id]) return;
       const c = bp.cost, t = bp.tech;
-      if (state.pts.lab < t.lab || state.pts.leg < t.leg || state.pts.ora < t.ora) { game.toast("Faltan puntos 🟢🔵🔴."); return; }
-      if (state.plank < (c.plank || 0) || state.ingot < (c.ingot || 0) || state.cloth < (c.cloth || 0) || state.candle < (c.candle || 0) || state.coin < (c.coin || 0)) { game.toast("Materiales insuficientes."); return; }
       state.pts.lab -= t.lab; state.pts.leg -= t.leg; state.pts.ora -= t.ora;
       state.plank -= (c.plank || 0); state.ingot -= (c.ingot || 0); state.cloth -= (c.cloth || 0); state.candle -= (c.candle || 0); state.coin -= (c.coin || 0);
       state.built[id] = true; state.approval = clamp(state.approval + 6, 0, 100);
@@ -809,35 +831,25 @@
         <button class="btn" onclick="ui.openWorkshop('carpentry')">🪚 Carpintería</button>
         <button class="btn" onclick="ui.openWorkshop('smelt')">🔥 Forja</button>
         <button class="btn" onclick="ui.openWorkshop('anvil')">🔨 Yunque</button>
-        <button class="btn" onclick="ui.openWorkshop('loom')">🧵 Telar</button>
-        <button class="btn" onclick="ui.openWorkshop('candles')">🕯️ Velas y Cirios</button>
+        <button class="btn" onclick="ui.openWorkshop('loom')">🧵 Telar/Hilos</button>
+        <button class="btn" onclick="ui.openWorkshop('candles')">🕯️ Velas</button>
       </div>`;
-      let body = "";
-      if (tab === "carpentry") {
-        body = `<div class="card-item"><div class="card-row"><div><strong>Tablones</strong> · 2 Troncos → 2 Tablones</div><button class="btn gold" onclick="ui.craft('plank')">Fabricar</button></div></div>
-                <div class="card-item"><div class="card-row"><div><strong>Pan de Trigo</strong> · 2 Trigo → 2 Pan</div><button class="btn" onclick="ui.craft('bread')">Hornear</button></div></div>`;
-      } else if (tab === "smelt") {
-        body = `<div class="card-item"><div class="card-row"><div><strong>Lingote de Metal</strong> · 2 Mena + 1 Tronco → 1 Lingote</div><button class="btn gold" onclick="ui.craft('ingot')">Fundir</button></div></div>`;
-      } else if (tab === "anvil") {
-        body = `<div class="card-item"><div class="card-row"><div><strong>Hacha (Nv.${state.tools.axe})</strong> · 2 Lingotes + 1 Tablón</div><button class="btn gold" onclick="ui.upgradeTool('axe')">Mejorar</button></div></div>
-                <div class="card-item"><div class="card-row"><div><strong>Azada (Nv.${state.tools.hoe})</strong> · 2 Lingotes + 1 Tablón</div><button class="btn gold" onclick="ui.upgradeTool('hoe')">Mejorar</button></div></div>
-                <div class="card-item"><div class="card-row"><div><strong>Martillo (Nv.${state.tools.hammer})</strong> · 2 Lingotes + 1 Tablón</div><button class="btn gold" onclick="ui.upgradeTool('hammer')">Mejorar</button></div></div>
-                <div class="card-item"><div class="card-row"><div><strong>Estilete (Nv.${state.tools.stylus})</strong> · 2 Lingotes + 1 Tablón</div><button class="btn" onclick="ui.upgradeTool('stylus')">Mejorar</button></div></div>`;
-      } else if (tab === "loom") {
-        body = `<div class="card-item"><div class="card-row"><div><strong>Tela de Algodón</strong> · 3 Algodón → 2 Tela</div><button class="btn gold" onclick="ui.craft('cloth')">Tejer</button></div></div>`;
-      } else {
-        body = `<div class="card-item"><div class="card-row"><div><strong>Velas</strong> · 1 Cera → 2 Velas</div><button class="btn gold" onclick="ui.craft('candle')">Moldear</button></div></div>
-                <div class="card-item"><div class="card-row"><div><strong>Cirio Litúrgico</strong> · 3 Cera + 1 Tela → 1 Cirio (+4 🔴, +4 🪙)</div><button class="btn" onclick="ui.craft('cirio')">Consagrar</button></div></div>`;
-      }
-      this.showGeneric("Casa de Trabajo", tabs + body);
+      const rows = {
+        carpentry: `<div class="card-item"><div class="card-row"><div><strong>Tablones</strong> · 2 Troncos → 2 Tablones</div><button class="btn gold" onclick="ui.craft('plank')">Fabricar</button></div></div>`,
+        smelt: `<div class="card-item"><div class="card-row"><div><strong>Lingote</strong> · 2 Mena + 1 Tronco → 1 Lingote</div><button class="btn gold" onclick="ui.craft('ingot')">Fundir</button></div></div>`,
+        anvil: ["axe", "hoe", "hammer", "stylus"].map((k) => `<div class="card-item"><div class="card-row"><div><strong>Herramienta ${k.toUpperCase()} (Nv.${state.tools[k]})</strong> · 2 Lingotes + 1 Tablón</div><button class="btn gold" onclick="ui.upgradeTool('${k}')">Forjar</button></div></div>`).join(""),
+        loom: `<div class="card-item"><div class="card-row"><div><strong>Hilo de Algodón</strong> · 2 Algodón → 3 Hilo</div><button class="btn gold" onclick="ui.craft('thread')">Hilar</button></div></div>
+               <div class="card-item"><div class="card-row"><div><strong>Tela</strong> · 3 Hilo → 2 Tela</div><button class="btn" onclick="ui.craft('cloth')">Tejer</button></div></div>`,
+        candles: `<div class="card-item"><div class="card-row"><div><strong>Velas</strong> · 1 Cera + 1 Hilo → 2 Velas</div><button class="btn gold" onclick="ui.craft('candle')">Moldear</button></div></div>`
+      };
+      this.showGeneric("Casa de Trabajo", tabs + rows[tab]);
     },
     craft(type) {
       if (type === "plank" && state.log >= 2) { state.log -= 2; state.plank += 2; }
-      else if (type === "bread" && state.wheat >= 2) { state.wheat -= 2; state.bread += 2; }
       else if (type === "ingot" && state.ore >= 2 && state.log >= 1) { state.ore -= 2; state.log -= 1; state.ingot += 1; }
-      else if (type === "cloth" && state.cotton >= 3) { state.cotton -= 3; state.cloth += 2; }
-      else if (type === "candle" && state.wax >= 1) { state.wax -= 1; state.candle += 2; }
-      else if (type === "cirio" && state.wax >= 3 && state.cloth >= 1) { state.wax -= 3; state.cloth -= 1; state.pts.ora += 4; state.coin += 4; }
+      else if (type === "thread" && state.cotton >= 2) { state.cotton -= 2; state.thread += 3; }
+      else if (type === "cloth" && state.thread >= 3) { state.thread -= 3; state.cloth += 2; }
+      else if (type === "candle" && state.wax >= 1 && state.thread >= 1) { state.wax -= 1; state.thread -= 1; state.candle += 2; }
       else { game.toast("Materiales insuficientes."); return; }
       game.sync(); game.save(); game.toast("Crafteo listo.");
     },
@@ -846,23 +858,39 @@
       state.ingot -= 2; state.plank -= 1; state.tools[key] += 1;
       game.sync(); game.save(); this.openWorkshop("anvil");
     },
+    openTown(tab = "tavern") {
+      const tabs = `<div class="tabs">
+        <button class="btn" onclick="ui.openTown('tavern')">🍺 Taberna</button>
+        <button class="btn" onclick="ui.openTown('farm')">🌱 Cultivos y Abono</button>
+        <button class="btn" onclick="ui.openTown('astro')">🔭 Astrónomo</button>
+        <button class="btn" onclick="ui.openTown('smith')">⚒️ Herrería</button>
+      </div>`;
+      const body = {
+        tavern: `<div class="card-item"><div class="card-row"><div><strong>6 Panes para Monjes</strong> · 4 🪙</div><button class="btn gold" onclick="ui.buy('bread',4,6)">Comprar</button></div></div>`,
+        farm: `<div class="card-item"><div class="card-row"><div><strong>3 Semillas Trigo</strong> · 4 🪙</div><button class="btn" onclick="ui.buy('wheatSeed',4,3)">Comprar</button></div></div>
+               <div class="card-item"><div class="card-row"><div><strong>3 Semillas Algodón</strong> · 5 🪙</div><button class="btn" onclick="ui.buy('cottonSeed',5,3)">Comprar</button></div></div>
+               <div class="card-item"><div class="card-row"><div><strong>2 Abono (doble cosecha)</strong> · 6 🪙</div><button class="btn gold" onclick="ui.buy('fert',6,2)">Comprar</button></div></div>`,
+        astro: `<div class="card-item"><div class="card-row"><div><strong>Efemérides (+4 🔵 Estudio)</strong> · 5 🪙</div><button class="btn gold" onclick="ui.buyPts('leg',5,4)">Estudiar</button></div></div>
+                <div class="card-item"><div class="card-row"><div><strong>Astrolabio (+4 🔴 Oración)</strong> · 5 🪙</div><button class="btn" onclick="ui.buyPts('ora',5,4)">Consultar</button></div></div>`,
+        smith: `<div class="card-item"><div class="card-row"><div><strong>2 Lingotes</strong> · 7 🪙</div><button class="btn gold" onclick="ui.buy('ingot',7,2)">Comprar</button></div></div>`
+      }[tab];
+      this.showGeneric("Pueblo — Comercios", tabs + body);
+    },
+    buy(key, cost, amt) {
+      if (state.coin < cost) { game.toast("Faltan monedas."); return; }
+      state.coin -= cost; state[key] += amt; game.sync(); game.save(); game.toast("Compra realizada.");
+    },
+    buyPts(key, cost, amt) {
+      if (state.coin < cost) { game.toast("Faltan monedas."); return; }
+      state.coin -= cost; state.pts[key] += amt; game.sync(); game.save(); game.toast("Conocimiento adquirido.");
+    },
     openMonks() {
       const cap = game.monkCap();
-      const availableStations = STATIONS.filter((s) => !s.req || state.built[s.req]);
-      const pilNote = game.canPilgrimsSpawn() ? "✓ Los peregrinos ya llegan a los caminos." : "⚠ Atrae 2 monjes para que aparezcan peregrinos.";
-      const list = state.monks.length
-        ? state.monks.map((m, i) => {
-            const opts = availableStations.map((st) => `<option value="${st.id}" ${m.station === st.id ? "selected" : ""}>${st.name}</option>`).join("");
-            return `<div class="card-item"><div class="card-row"><div>
-              <strong>${m.name}</strong> · ${m.trait} (★${m.stars})<br>
-              <small>Energía: ${m.energy}% · Puesto físico asignado en el mapa</small>
-            </div><div style="display:flex;gap:6px;align-items:center">
-              <select style="width:auto" onchange="ui.assignStation(${i}, this.value)">${opts}</select>
-              <button class="btn" title="Dar miel (+40% energía)" onclick="ui.giveHoney(${i})">🍯</button>
-            </div></div></div>`;
-          }).join("")
-        : "<p>Todavía trabajas solo. Sube la aprobación del pueblo y admite hermanos para asignarles estaciones.</p>";
-
+      const stations = STATIONS.filter((s) => !s.req || state.built[s.req]);
+      const list = state.monks.length ? state.monks.map((m, i) => {
+        const opts = stations.map((s) => `<option value="${s.id}" ${m.station === s.id ? "selected" : ""}>${s.name}</option>`).join("");
+        return `<div class="card-item"><div class="card-row"><div><strong>${m.name}</strong> · ${m.trait} ★${m.stars} (${m.energy}%)</div><select style="width:auto" onchange="ui.assignStation(${i},this.value)">${opts}</select></div></div>`;
+      }).join("") : "<p>Aún trabajas solo. Sube la aprobación del pueblo y admite hermanos.</p>";
       const actions = state.monks.length < cap ? [{
         label: "Admitir monje (6 🪙 · 15% Pueblo)", cls: "btn gold",
         onClick: () => {
@@ -873,24 +901,14 @@
           game.spawnPilgrimsIfReady(); game.sync(); game.save(); this.openMonks();
         }
       }] : [];
-      this.showGeneric(`Monjes en Puestos (${state.monks.length}/${cap})`, `<p style="font-size:12px;color:var(--ink-soft)">${pilNote}</p>` + list, actions);
+      this.showGeneric(`Monjes en Puestos (${state.monks.length}/${cap})`, list, actions);
     },
-    assignStation(i, stationId) {
-      if (!state.monks[i]) return;
-      state.monks[i].station = stationId;
-      game.save();
-    },
-    giveHoney(i) {
-      const m = state.monks[i];
-      if (!m || state.honey < 1) { game.toast("Sin miel."); return; }
-      state.honey -= 1; m.energy = clamp(m.energy + 40, 0, 100);
-      game.sync(); game.save(); this.openMonks();
-    },
+    assignStation(i, id) { if (state.monks[i]) { state.monks[i].station = id; game.save(); } },
     openMap() {
       const html = MONASTERIES.map((m) => `<div class="card-item"><strong>${m.name}</strong> <small>(${m.era})</small> ${state.visited.includes(m.id) ? "✓" : ""}<p style="margin:4px 0 0;font-size:12px">${m.hist}</p></div>`).join("");
       this.showGeneric("Mapa de Serbia y Montenegro", html, [
         { label: "Caminar por el mapa", cls: "btn gold", onClick: () => { state.scene = "map"; state.player.x = 340; state.player.y = 350; ui.closeGeneric(); game.sync(); } },
-        { label: audio.enabled ? "Silenciar audio" : "Activar audio", cls: "btn", onClick: () => { audio.toggle(); ui.closeGeneric(); } }
+        { label: audio.enabled ? "Silenciar" : "Activar audio", cls: "btn", onClick: () => { audio.toggle(); ui.closeGeneric(); } }
       ]);
     }
   };
