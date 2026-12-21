@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3a2718" />
+  <title>Manastir — Monacato Ortodoxo Serbio</title>
+  <style>
+    :root {
+      --bg-dark: #1d140d;
+      --parchment: #f3e4c3;
+      --parchment-2: #e5cfa2;
+      --ink: #2a1b10;
+      --gold: #c99a3c;
+      --gold-dark: #7d5819;
+      --crimson: #7c2420;
+      --blue-icon: #224670;
+      --sage: #3d6b35;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: var(--bg-dark); color: var(--ink);
+      font-family: "Courier New", Courier, monospace;
+    }
+    #app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+    canvas {
+      display: block; width: 100%; height: 100%;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+    }
+    .panel {
+      background: linear-gradient(180deg, var(--parchment), var(--parchment-2));
+      border: 3px solid var(--gold-dark);
+      box-shadow: inset 0 0 0 2px var(--gold), 0 4px 12px rgba(0,0,0,.45);
+      border-radius: 6px; color: var(--ink);
+    }
+    .btn {
+      background: linear-gradient(180deg, #f7e9c8, #d8b56c);
+      border: 2px solid var(--gold-dark); border-radius: 5px;
+      color: var(--ink); font-weight: 700; cursor: pointer;
+      padding: 6px 10px; font-family: inherit; font-size: 12px;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: linear-gradient(180deg, #e5be5c, #b58424); }
+    /* HUD */
+    #hud-top-left { position: fixed; top: 10px; left: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; max-width: 240px; }
+    .title-box { padding: 6px 10px; font-size: 12px; font-weight: 700; }
+    .bars-box { padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+    .bar-row { display: grid; grid-template-columns: 58px 1fr 26px; align-items: center; gap: 6px; }
+    .bar-track { height: 8px; background: #3b2a1d; border-radius: 2px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width .25s; }
+    #hud-top-center {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 12px; text-align: center; font-size: 12px; font-weight: 700;
+    }
+    #hud-right { position: fixed; top: 10px; right: 10px; z-index: 20; display: flex; flex-direction: column; gap: 6px; }
+    .icon-btn { width: 40px; height: 40px; font-size: 17px; display: grid; place-items: center; padding: 0; }
+    #bag {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 6px; padding: 6px 10px;
+    }
+    .slot {
+      min-width: 64px; padding: 4px 7px; text-align: center; font-size: 11px;
+      background: #e9d5aa; border: 2px solid var(--gold-dark); border-radius: 4px;
+    }
+    /* Controles táctiles */
+    #touch-pad { position: fixed; bottom: 72px; left: 12px; z-index: 20; display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+    .dpad { width: 44px; height: 44px; font-size: 16px; padding: 0; }
+    #action-btn { position: fixed; bottom: 84px; right: 12px; z-index: 20; width: 64px; height: 64px; border-radius: 50%; font-size: 12px; }
+    @media (min-width: 900px) {
+      #touch-pad, #action-btn { opacity: .72; }
+    }
+    /* Modales */
+    .overlay {
+      position: fixed; inset: 0; z-index: 40; background: rgba(14,9,5,.78);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .overlay.open { display: flex; }
+    .modal { width: min(560px, 100%); max-height: 88dvh; overflow-y: auto; padding: 16px; }
+    .modal h2, .modal h3 { margin: 0 0 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
+    input, select { padding: 6px 8px; border: 2px solid var(--gold-dark); border-radius: 4px; background: #fff7e4; font-family: inherit; }
+    .choices { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      z-index: 35; padding: 6px 14px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .toast.show { opacity: 1; }
+    pre { background: #261a11; color: #f6e7c6; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="hud-top-left">
+    <div class="panel title-box" id="hud-monastery">MANASTIR MANASIJA</div>
+    <div class="panel bars-box">
+      <div class="bar-row"><span>ORA</span><div class="bar-track"><div class="bar-fill" id="bar-ora" style="background:#d4a024"></div></div><span id="val-ora">50</span></div>
+      <div class="bar-row"><span>LEGE</span><div class="bar-track"><div class="bar-fill" id="bar-lege" style="background:#386fa4"></div></div><span id="val-lege">50</span></div>
+      <div class="bar-row"><span>LABORA</span><div class="bar-track"><div class="bar-fill" id="bar-labora" style="background:#4f8a3e"></div></div><span id="val-labora">50</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:2px">
+        <span id="hud-risk">Riesgo: Bajo</span>
+        <button class="btn" style="padding:2px 6px;font-size:10px" onclick="game.advanceHour()">+Hora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="hud-top-center">
+    <div id="hud-clock">Día 1 · Laudes</div>
+    <div id="hud-season" style="font-size:11px;color:#5d3c16">Proleće · Sin evento</div>
+  </div>
+
+  <div id="hud-right">
+    <button class="panel icon-btn" title="Menú" onclick="ui.openMenu()">☰</button>
+    <button class="panel icon-btn" title="Regla Ora-Lege-Labora" onclick="ui.openRule()">📖</button>
+    <button class="panel icon-btn" title="Estación" onclick="game.cycleSeason()">❄</button>
+    <button class="panel icon-btn" title="Crónica" onclick="ui.openLog()">📜</button>
+    <button class="panel icon-btn" title="Dormir / Siguiente día" onclick="game.sleepDay()">🌙</button>
+  </div>
+
+  <div id="touch-pad">
+    <div></div><button class="btn dpad" data-dir="up">▲</button><div></div>
+    <button class="btn dpad" data-dir="left">◀</button><button class="btn dpad" data-dir="down">▼</button><button class="btn dpad" data-dir="right">▶</button>
+  </div>
+  <button class="btn primary" id="action-btn" onclick="game.interact()">Acción</button>
+
+  <div class="panel" id="bag">
+    <div class="slot">🍞 Pan: <strong id="res-bread">12</strong></div>
+    <div class="slot">🍯 Miel: <strong id="res-honey">6</strong></div>
+    <div class="slot">📜 Códices: <strong id="res-codex">3</strong></div>
+    <div class="slot">🕯️ Velas: <strong id="res-candles">0</strong></div>
+  </div>
+
+  <div class="panel toast" id="toast"></div>
+
+  <!-- Creador del Hegúmeno -->
+  <div class="overlay open" id="modal-creator">
+    <div class="panel modal">
+      <h2>Manastir — Nuevo Hegúmeno</h2>
+      <p style="font-size:12px;margin:0 0 10px">Configura tu abad/igumano antes de cruzar las murallas de Manasija.</p>
+      <div class="grid-2">
+        <label>Nombre del Hegúmeno <input id="cfg-name" value="Iguman Sava" /></label>
+        <label>Nombre del Monasterio <input id="cfg-monastery" value="Manastir Manasija" /></label>
+        <label>Edad
+          <select id="cfg-age"><option value="joven">Joven</option><option value="adulto">Adulto</option><option value="mayor" selected>Mayor</option></select>
+        </label>
+        <label>Barba
+          <select id="cfg-beard"><option value="corta">Corta</option><option value="media" selected>Media</option><option value="larga">Larga</option></select>
+        </label>
+        <label>Hábito
+          <select id="cfg-habit"><option value="#1d1b1e" selected>Negro</option><option value="#4a3222">Pardo</option><option value="#d8d2c5">Blanco</option></select>
+        </label>
+        <label>Tono de piel
+          <select id="cfg-skin"><option value="#f3cfb3">Claro</option><option value="#e0b28c" selected>Medio</option><option value="#b47e56">Moreno</option></select>
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn" onclick="ui.loadSaved()">Continuar partida</button>
+        <button class="btn primary" onclick="ui.startGame()">Cruzar la puerta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal genérico -->
+  <div class="overlay" id="modal-box">
+    <div class="panel modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 id="modal-title" style="margin:0"></h3>
+        <button class="btn" onclick="ui.closeModal()">✕</button>
+      </div>
+      <div id="modal-body" style="margin-top:10px;font-size:13px"></div>
+      <div class="choices" id="modal-choices"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "manastir_save_v1";
+const SEASONS = [
+  { id: "spring", name: "Proleće (Primavera)", grass: "#588b47", dirt: "#9e7c52", snow: false, sky: "#7fb4d9" },
+  { id: "summer", name: "Leto (Verano)", grass: "#467536", dirt: "#ad8755", snow: false, sky: "#5796c9" },
+  { id: "autumn", name: "Jesen (Otoño)", grass: "#9c6d34", dirt: "#8c6239", snow: false, sky: "#c6996b" },
+  { id: "winter", name: "Zima (Invierno)", grass: "#dce7ef", dirt: "#9aa8b4", snow: true, sky: "#7d98b0" }
+];
+const HOURS = ["Laudes (06:00)", "Labora (11:00)", "Vísperas (17:00)", "Completas (21:00)"];
+const EVENTS = ["Sin evento", "Ayuno monástico", "Slava de Manasija", "Nevadas en el valle", "Peregrinos en la puerta"];
+
+const audio = {
+  ctx: null, enabled: true,
+  ensure() { if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+  bell(freq = 440, dur = 0.9) {
+    if (!this.enabled) return; this.ensure(); if (!this.ctx) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+    o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + dur);
+  }
+};
+
+const state = {
+  hegumeno: { name: "Iguman Sava", monastery: "Manastir Manasija", age: "mayor", beard: "media", habit: "#1d1b1e", skin: "#e0b28c" },
+  scene: "yard", // "yard" | "church"
+  day: 1, hourIdx: 0, seasonIdx: 0,
+  ora: 52, lege: 50, labora: 50,
+  bread: 12, honey: 6, codex: 3, candles: 0,
+  gameOver: null, freeMode: false,
+  log: ["Día 1: Cruzas las murallas de Manasija."],
+  player: { x: 240, y: 270, speed: 125 },
+  particles: Array.from({ length: 45 }, () => ({ x: Math.random() * 640, y: Math.random() * 440, s: 1 + Math.random() * 2 }))
+};
+
+const spotsYard = [
+  { id: "door", name: "Puerta de la Iglesia", x: 300, y: 185, kind: "portal" },
+  { id: "basta", name: "Bašta (Huerta)", x: 115, y: 240, kind: "task", task: "basta" },
+  { id: "bees", name: "Colmenas (Košnice)", x: 470, y: 290, kind: "task", task: "bees" },
+  { id: "pisarica", name: "Pisarica (Scriptorium)", x: 470, y: 155, kind: "task", task: "pisarica" },
+  { id: "sheep", name: "Rebaño exterior", x: 125, y: 365, kind: "task", task: "sheep" },
+  { id: "monk1", name: "Padre Dimitrije", x: 255, y: 235, kind: "npc", mood: "triste", msg: "Igumano, el coro pide más silencio o más estudio." },
+  { id: "monk2", name: "Hermano Petar", x: 365, y: 335, kind: "npc", mood: "enfado", msg: "Las colmenas y los campos no esperan a nadie." }
+];
+
+const spotsChurch = [
+  { id: "exit", name: "Salir al patio", x: 320, y: 375, kind: "exit" },
+  { id: "candle", name: "Encender vela", x: 240, y: 250, kind: "candle" },
+  { id: "pray", name: "Rezar ante el iconostasio", x: 320, y: 195, kind: "pray" }
+];
+
+const keys = new Set();
+window.addEventListener("keydown", (e) => {
+  keys.add(e.key.toLowerCase());
+  if (e.key === " " || e.key.toLowerCase() === "e") game.interact();
+});
+window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+document.querySelectorAll(".dpad").forEach(btn => {
+  const dir = btn.dataset.dir;
+  const map = { up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright" };
+  btn.addEventListener("pointerdown", () => keys.add(map[dir]));
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => keys.delete(map[dir])));
+});
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const game = {
+  toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove("show"), 2200);
+  },
+  save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); },
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      Object.assign(state, JSON.parse(raw));
+      return true;
+    } catch { return false; }
+  },
+  clampStats() {
+    state.ora = Math.max(0, Math.min(100, state.ora));
+    state.lege = Math.max(0, Math.min(100, state.lege));
+    state.labora = Math.max(0, Math.min(100, state.labora));
+  },
+  checkCrisis() {
+    if (state.freeMode || state.gameOver) return;
+    const spread = Math.max(state.ora, state.lege, state.labora) - Math.min(state.ora, state.lege, state.labora);
+    let reason = null;
+    if (state.bread <= 0 && state.honey <= 0) reason = "Hambruna en Manasija";
+    else if (spread >= 72) reason = "Cisma espiritual por desequilibrio extremo";
+    else if (state.day >= 12 && spread <= 25 && state.codex >= 5) reason = "Crónica luminosa: Manasija floreció";
+    if (reason) {
+      state.gameOver = reason;
+      state.log.push(`Final: ${reason}.`);
+      this.save();
+      ui.showModal("Desenlace", `<p><strong>${reason}</strong></p><p>Día ${state.day} · Códices: ${state.codex} · Miel: ${state.honey}</p>`, [
+        { label: "Continuar en modo libre", fn: () => { state.freeMode = true; ui.closeModal(); } },
+        { label: "Nueva partida", fn: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+      ]);
+    }
+  },
+  advanceHour() {
+    state.hourIdx = (state.hourIdx + 1) % HOURS.length;
+    audio.bell(state.hourIdx === 0 ? 523 : 392, 0.7);
+    if (state.hourIdx === 0) this.sleepDay(true);
+    else { this.syncHud(); this.save(); }
+  },
+  sleepDay(silent = false) {
+    state.day += 1;
+    state.hourIdx = 0;
+    const ev = EVENTS[(state.day - 1) % EVENTS.length];
+    const season = SEASONS[state.seasonIdx];
+    const foodNeed = ev === "Ayuno monástico" ? 1 : 2;
+    state.bread = Math.max(0, state.bread - foodNeed);
+    if (ev === "Slava de Manasija") { state.ora += 8; state.honey += 2; }
+    if (ev === "Peregrinos en la puerta") { state.codex += 1; state.bread += 2; }
+    if (season.snow) state.labora -= 3;
+    this.clampStats();
+    state.log.push(`Día ${state.day} (${ev}): consumo de ${foodNeed} pan.`);
+    this.save(); this.syncHud(); this.checkCrisis();
+    if (!silent) this.toast(`Día ${state.day} · ${ev}`);
+  },
+  cycleSeason() {
+    state.seasonIdx = (state.seasonIdx + 1) % SEASONS.length;
+    this.save(); this.syncHud();
+    this.toast(`Estación: ${SEASONS[state.seasonIdx].name}`);
+  },
+  nearestSpot() {
+    const list = state.scene === "yard" ? spotsYard : spotsChurch;
+    let best = null, dist = 54;
+    for (const s of list) {
+      const d = Math.hypot(s.x - state.player.x, s.y - state.player.y);
+      if (d < dist) { dist = d; best = s; }
+    }
+    return best;
+  },
+  interact() {
+    const spot = this.nearestSpot();
+    if (!spot) { this.toast("Acércate a una zona o monje."); return; }
+    if (spot.kind === "portal") { state.scene = "church"; state.player.x = 320; state.player.y = 335; audio.bell(659, 0.5); return; }
+    if (spot.kind === "exit") { state.scene = "yard"; state.player.x = 300; state.player.y = 215; return; }
+    if (spot.kind === "candle") {
+      state.candles += 1; state.ora += 4; this.clampStats();
+      audio.bell(784, 0.35); this.toast("Encendiste una vela ante los íconos."); this.save(); return;
+    }
+    if (spot.kind === "pray") {
+      state.ora += 6; state.lege += 2; this.clampStats();
+      audio.bell(440, 1.1); ui.showModal("Oración en la Iglesia", "<p>El ison resuena bajo las bóvedas de Manasija. (+6 ORA, +2 LEGE)</p>", [{ label: "Amén", fn: () => ui.closeModal() }]);
+      this.save(); return;
+    }
+    if (spot.kind === "npc") {
+      ui.showModal(`${spot.name} · ${spot.mood}`, `<p>"${spot.msg}"</p>`, [
+        { label: "Guiar hacia ORA (+6 Ora, -3 Labora)", fn: () => { state.ora += 6; state.labora -= 3; this.clampStats(); state.log.push(`${spot.name}: consejo de oración.`); ui.closeModal(); this.checkCrisis(); } },
+        { label: "Guiar hacia LEGE (+6 Lege, -3 Ora)", fn: () => { state.lege += 6; state.ora -= 3; this.clampStats(); state.log.push(`${spot.name}: consejo de estudio.`); ui.closeModal(); this.checkCrisis(); } },
+        { label: "Guiar hacia LABORA (+6 Labora, +2 Pan)", fn: () => { state.labora += 6; state.bread += 2; this.clampStats(); state.log.push(`${spot.name}: labor en el patio.`); ui.closeModal(); this.checkCrisis(); } }
+      ]);
+      return;
+    }
+    if (spot.kind === "task") {
+      const s = SEASONS[state.seasonIdx];
+      if (spot.task === "basta") {
+        const gain = s.snow ? 1 : 4;
+        state.bread += gain; state.labora += 5;
+        this.toast(`Bašta: +${gain} Pan, +5 LABORA`);
+      } else if (spot.task === "bees") {
+        const gain = s.id === "winter" ? 0 : 2;
+        state.honey += gain; state.labora += 3;
+        this.toast(gain ? `Colmenas: +${gain} Miel` : "En invierno las abejas reposan.");
+      } else if (spot.task === "pisarica") {
+        state.codex += 1; state.lege += 6;
+        this.toast("Pisarica: +1 Códice, +6 LEGE");
+      } else if (spot.task === "sheep") {
+        state.bread += 2; state.labora += 4;
+        this.toast("Rebaño: +2 Pan, +4 LABORA");
+      }
+      this.clampStats(); state.log.push(`Labor en ${spot.name}.`);
+      this.save(); this.checkCrisis();
+    }
+  },
+  syncHud() {
+    const s = SEASONS[state.seasonIdx];
+    const ev = EVENTS[(state.day - 1) % EVENTS.length];
+    document.getElementById("hud-monastery").textContent = state.hegumeno.monastery.toUpperCase();
+    document.getElementById("bar-ora").style.width = state.ora + "%";
+    document.getElementById("bar-lege").style.width = state.lege + "%";
+    document.getElementById("bar-labora").style.width = state.labora + "%";
+    document.getElementById("val-ora").textContent = state.ora;
+    document.getElementById("val-lege").textContent = state.lege;
+    document.getElementById("val-labora").textContent = state.labora;
+    document.getElementById("hud-clock").textContent = `Día ${state.day} · ${HOURS[state.hourIdx]}`;
+    document.getElementById("hud-season").textContent = `${s.name} · ${ev}`;
+    document.getElementById("res-bread").textContent = state.bread;
+    document.getElementById("res-honey").textContent = state.honey;
+    document.getElementById("res-codex").textContent = state.codex;
+    document.getElementById("res-candles").textContent = state.candles;
+    const spread = Math.max(state.ora, state.lege, state.labora) - Math.min(state.ora, state.lege, state.labora);
+    document.getElementById("hud-risk").textContent = spread > 50 ? "Riesgo: Alto" : spread > 30 ? "Riesgo: Medio" : "Riesgo: Bajo";
+  },
+  update(dt) {
+    let dx = 0, dy = 0;
+    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+    if (dx || dy) {
+      const len = Math.hypot(dx, dy);
+      state.player.x = Math.max(50, Math.min(590, state.player.x + (dx / len) * state.player.speed * dt));
+      state.player.y = Math.max(115, Math.min(410, state.player.y + (dy / len) * state.player.speed * dt));
+    }
+    const s = SEASONS[state.seasonIdx];
+    for (const p of state.particles) {
+      p.y += (s.snow ? 28 : 16) * dt;
+      p.x += (s.id === "autumn" ? 18 : 4) * dt;
+      if (p.y > 460) { p.y = 0; p.x = Math.random() * 640; }
+      if (p.x > 640) p.x = 0;
+    }
+  },
+  drawMonk(x, y, color, skin, label, badge) {
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.ellipse(x, y + 12, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color; ctx.fillRect(x - 8, y - 4, 16, 16);
+    ctx.fillStyle = skin; ctx.fillRect(x - 6, y - 14, 12, 10);
+    ctx.fillStyle = "#111"; ctx.fillRect(x - 7, y - 17, 14, 4);
+    if (badge) {
+      ctx.fillStyle = "#f3e4c3"; ctx.fillRect(x - 7, y - 31, 14, 12);
+      ctx.strokeStyle = "#7d5819"; ctx.strokeRect(x - 7, y - 31, 14, 12);
+      ctx.fillStyle = "#2a1b10"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+      ctx.fillText(badge, x, y - 22);
+    }
+    if (label) {
+      ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.textAlign = "center";
+      ctx.fillText(label, x, y + 24);
+    }
+  },
+  render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const s = SEASONS[state.seasonIdx];
+    const worldW = 640, worldH = 460;
+    const zoom = Math.max(w / worldW, h / worldH) * (w < 700 ? 1.35 : 1.15);
+    const camX = w / 2 - state.player.x * zoom;
+    const camY = h / 2 - state.player.y * zoom;
+
+    ctx.fillStyle = s.sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(camX, camY);
+    ctx.scale(zoom, zoom);
+
+    if (state.scene === "yard") {
+      ctx.fillStyle = s.grass; ctx.fillRect(0, 0, worldW, worldH);
+      // Muralla y torres de Manasija
+      ctx.fillStyle = "#8a7f70"; ctx.fillRect(36, 70, 568, 350);
+      ctx.fillStyle = s.grass; ctx.fillRect(54, 88, 532, 314);
+      // Caminos
+      ctx.fillStyle = s.dirt;
+      ctx.fillRect(285, 185, 70, 200);
+      ctx.fillRect(110, 260, 420, 38);
+      // Iglesia de la Santísima Trinidad
+      ctx.fillStyle = "#d9c59e"; ctx.fillRect(225, 105, 150, 82);
+      ctx.fillStyle = "#6c879e";
+      [255, 300, 345].forEach(cx => { ctx.beginPath(); ctx.arc(cx, 108, 18, Math.PI, 0); ctx.fill(); });
+      ctx.fillStyle = "#d4a024"; ctx.fillRect(298, 82, 4, 12); ctx.fillRect(295, 86, 10, 3);
+      // Konak rojo
+      ctx.fillStyle = "#9d3c2b"; ctx.fillRect(425, 105, 145, 58);
+      // Zonas interactivas
+      spotsYard.forEach(sp => {
+        if (sp.kind === "npc") return;
+        ctx.fillStyle = sp.task === "bees" ? "#c99a3c" : sp.task === "basta" ? "#5c4028" : "#6f6458";
+        ctx.fillRect(sp.x - 18, sp.y - 12, 36, 24);
+        ctx.fillStyle = "#f3e4c3"; ctx.font = "9px monospace"; ctx.textAlign = "center";
+        ctx.fillText(sp.name.split(" ")[0], sp.x, sp.y + 4);
+      });
+      this.drawMonk(255, 235, "#1d1b1e", "#d6b296", "Dimitrije", "?");
+      this.drawMonk(365, 335, "#1d1b1e", "#c99d7e", "Petar", "!");
+    } else {
+      ctx.fillStyle = "#3a2518"; ctx.fillRect(0, 0, worldW, worldH);
+      ctx.fillStyle = "#7a2320"; ctx.fillRect(280, 180, 80, 210);
+      // Iconostasio
+      ctx.fillStyle = "#c99a3c"; ctx.fillRect(150, 110, 340, 56);
+      ctx.fillStyle = "#224670"; ctx.fillRect(285, 124, 70, 42);
+      // Velas
+      for (let i = 0; i < Math.min(8, 2 + state.candles); i++) {
+        const vx = 185 + i * 36;
+        ctx.fillStyle = "#f7df9c"; ctx.fillRect(vx, 246, 6, 14);
+        ctx.fillStyle = "#ff9d2e"; ctx.beginPath(); ctx.arc(vx + 3, 242, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      spotsChurch.forEach(sp => {
+        ctx.fillStyle = "#d8b56c"; ctx.fillRect(sp.x - 22, sp.y - 10, 44, 20);
+        ctx.fillStyle = "#2a1b10"; ctx.font = "9px monospace"; ctx.textAlign = "center";
+        ctx.fillText(sp.name.split(" ")[0], sp.x, sp.y + 3);
+      });
+    }
+
+    this.drawMonk(state.player.x, state.player.y, state.hegumeno.habit, state.hegumeno.skin, state.hegumeno.name, "★");
+
+    // Partículas de estación
+    if (state.scene === "yard" && (s.snow || s.id === "autumn")) {
+      ctx.fillStyle = s.snow ? "#ffffff" : "#d97b29";
+      for (const p of state.particles) ctx.fillRect(p.x, p.y, p.s * 2, p.s * 2);
+    }
+
+    ctx.restore();
+
+    // Tinte litúrgico nocturno
+    if (state.hourIdx >= 2) {
+      ctx.fillStyle = state.hourIdx === 3 ? "rgba(18, 28, 62, 0.42)" : "rgba(140, 74, 28, 0.18)";
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+  }
+};
+
+const ui = {
+  startGame() {
+    state.hegumeno.name = document.getElementById("cfg-name").value.trim() || "Iguman Sava";
+    state.hegumeno.monastery = document.getElementById("cfg-monastery").value.trim() || "Manastir Manasija";
+    state.hegumeno.age = document.getElementById("cfg-age").value;
+    state.hegumeno.beard = document.getElementById("cfg-beard").value;
+    state.hegumeno.habit = document.getElementById("cfg-habit").value;
+    state.hegumeno.skin = document.getElementById("cfg-skin").value;
+    document.getElementById("modal-creator").classList.remove("open");
+    game.save(); game.syncHud(); audio.bell(523, 0.8);
+  },
+  loadSaved() {
+    if (game.load()) {
+      document.getElementById("modal-creator").classList.remove("open");
+      game.syncHud(); game.toast("Partida cargada.");
+    } else game.toast("No hay partida guardada.");
+  },
+  showModal(title, html, choices = []) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").innerHTML = html;
+    const box = document.getElementById("modal-choices");
+    box.innerHTML = "";
+    choices.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "btn"; b.textContent = c.label;
+      b.onclick = () => { c.fn(); game.syncHud(); game.save(); };
+      box.appendChild(b);
+    });
+    document.getElementById("modal-box").classList.add("open");
+  },
+  closeModal() { document.getElementById("modal-box").classList.remove("open"); },
+  openRule() {
+    this.showModal("Regla Ora · Lege · Labora",
+      "<p><strong>ORA:</strong> Sin estudio nace el cisma; sin oración, la acedia.</p><p><strong>LEGE:</strong> Copia códices en la Pisarica; no descuides el pan.</p><p><strong>LABORA:</strong> Cultiva la Bašta y cuida el rebaño. Equilibra las tres barras.</p>");
+  },
+  openLog() {
+    this.showModal("Crónica de Manasija", "<ul>" + state.log.slice(-12).map(l => `<li>${l}</li>`).join("") + "</ul>");
+  },
+  openMenu() {
+    const json = JSON.stringify(state, null, 2);
+    this.showModal("Menú y Respaldo",
+      `<p>Audio: <strong>${audio.enabled ? "Activo" : "Silencio"}</strong></p>
+       <pre>${json.slice(0, 420)}...</pre>`,
+      [
+        { label: audio.enabled ? "Silenciar campana" : "Activar campana", fn: () => { audio.enabled = !audio.enabled; this.closeModal(); } },
+        { label: "Copiar JSON de partida", fn: () => { navigator.clipboard?.writeText(json); game.toast("JSON copiado."); } },
+        { label: "Borrar guardado", fn: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+      ]);
+  }
+};
+
+canvas.addEventListener("pointerdown", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+  const worldW = 640, worldH = 460;
+  const zoom = Math.max(rect.width / worldW, rect.height / worldH) * (rect.width < 700 ? 1.35 : 1.15);
+  const wx = (tx - (rect.width / 2 - state.player.x * zoom)) / zoom;
+  const wy = (ty - (rect.height / 2 - state.player.y * zoom)) / zoom;
+  state.player.x = Math.max(50, Math.min(590, wx));
+  state.player.y = Math.max(115, Math.min(410, wy));
+  if (game.nearestSpot()) game.interact();
+});
+
+// Service Worker seguro para GitHub Pages (HTTPS)
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const swCode = `self.addEventListener('install', e => e.waitUntil(caches.open('manastir-v1').then(c => c.addAll(['./'])))); self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));`;
+  const blob = new Blob([swCode], { type: "application/javascript" });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  game.update(dt);
+  game.render();
+  requestAnimationFrame(loop);
+}
+game.syncHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
